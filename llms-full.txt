@@ -1,0 +1,1949 @@
+# kikko/paysera-php — llms-full.txt
+
+Ad alanı: Kikko\Paysera
+Sürüm sabiti: Kikko\Paysera\PayseraClient::VERSION = 1.0.0
+PHP: >= 8.1, declare(strict_types=1), PSR-4 src/
+Bağımlılık: guzzlehttp/guzzle ^7.8, psr/http-client, psr/http-factory, psr/http-message
+İsteğe bağlı: illuminate/support ^10 || ^11 (Laravel otomatik keşif)
+
+Bu dosya iki parçadır. Önce kopyalanabilir reçeteler, sonra her public sınıfın imzası.
+İmza bölümü bin/generate-llms-full.php ile src üzerinden üretilir. Elle düzeltmeyin. Kodu değiştirince betiği yeniden çalıştırın.
+
+Belgede olmayan yol eklenmez. request() ve requestRaw() resmi yolu çağırmak içindir.
+
+## Kurulum
+
+Depo: https://github.com/yuce-haydar/paysera-php-sdk
+
+```bash
+composer config repositories.kikko-paysera vcs https://github.com/yuce-haydar/paysera-php-sdk
+composer require kikko/paysera-php:dev-main
+```
+
+Path:
+
+```json
+{"repositories":[{"type":"path","url":"../paysera-php-sdk","options":{"symlink":true}}],"require":{"kikko/paysera-php":"*"}}
+```
+
+## Reçete: 30 dakikada ödeme
+
+İnsan listesi: docs/30-dakikada-odeme-alma.md
+Düz PHP: examples/plain-php (.env.example, start-payment.php, callback.php, accept.php, cancel.php)
+Laravel: examples/laravel (PayseraPaymentController.php, routes.php, csrf-exemption-snippet.php, .env.example)
+
+Ortam: PAYSERA_PROJECT_ID, PAYSERA_SIGN_PASSWORD, PAYSERA_TEST_MODE=true, APP_URL
+config checkout.classic.test = PAYSERA_TEST, boşsa PAYSERA_TEST_MODE.
+Laravel: php artisan vendor:publish --tag=paysera-config
+
+Callback HTTPS olmalı. routes/web.php içine koyma (CSRF 419). Laravel 11 bootstrap/app.php validateCsrfTokens(except:). Laravel 10 VerifyCsrfToken::$except.
+parseCallback ss2 (OpenSSL RSA-SHA1) doğrular. require_ss2 true kalsın.
+confirmsPayment(orderid, minor, currency, test) status Paid, tutar, para birimi ve test bayrağını ister.
+Aynı orderid bir kez kapanır. Gövde tam olarak OK, HTTP 200, Content-Type text/plain. CallbackResponse::ok().
+accepturl kanıt değildir.
+(bool) "false" true olur. Test bayrağını filter_var FILTER_VALIDATE_BOOLEAN ile oku.
+Canlı: PAYSERA_TEST_MODE=false. test parametresi yazılmaz. test=0 da yazılmaz.
+Modern webhook ham gövdedir. Laravel headers->all() listelerini WebhookVerifier ilk değere indirger.
+Modern ödeme linki: modern()->startCheckout(...). Adres payment_link.payment_URL. Tekrar ikinci sipariş açar.
+
+Laravel extra.laravel:
+- providers: Kikko\Paysera\Laravel\PayseraServiceProvider
+- aliases.Paysera: Kikko\Paysera\Laravel\Paysera
+- php artisan vendor:publish --tag=paysera-config
+
+## Yapılandırma şekli
+
+config/paysera.php anahtarları:
+- checkout.classic: project_id, sign_password, pay_url, payment_methods_url, public_key, public_key_url, public_key_cache, public_key_ttl, version, test, require_ss2, allow_ss1_fallback
+- checkout.modern: base_url, client_id, client_secret, token_url, scope
+- mac: id, key, algorithm, project_id, location_id
+- transfer: base_url, mac_id, mac_key
+- wallet: base_url, mac_id, mac_key
+- recurring: base_url, notification_base_url, business_id, mac_id, mac_key
+- delivery: base_url, project_id, sign_password
+- pos: base_url, token
+- lightsms: base_url, login, api_key
+- open_banking: base_url, cert_path, cert_passphrase, key_path, key_passphrase, access_token
+- notification: public_key, public_key_url, public_key_cache
+- http: timeout, connect_timeout, retries, retry_delay_ms, retry_unsafe, user_agent
+
+Eksik kimlik kurulumda hata vermez. İlk çağrı AuthenticationException fırlatır.
+
+## Tutar sözleşmesi
+
+```php
+use Kikko\Paysera\Support\Money;
+
+Money::fromDecimal('10.00', 'EUR'); // 1000
+Money::fromDecimal('1000', 'JPY');  // 1000, üs 0
+Money::toDecimal(1000, 'EUR');      // "10.00"
+Money::exponent('KWD');             // 3
+```
+
+- Classic 1.6–1.8 amount, Modern purchase.amount, cüzdan price ve sufficient-amount: minor int
+- Classic 1.9 callback request_amount ve pay_amount: ana birim. CallbackData::orderAmountMinor() ve paidAmountMinor() minor döndürür
+- Recurring price.amount: ana birim string. "9.99" = 9.99. "999" = 999.00. JSON number ValidationException
+- Transfer amount.amount: string. SDK çevirmez
+- POS tutarları: ana birim string, örnek "74.99"
+- Delivery weight örneği gramdır
+- Open Banking tutarı Berlin Group gövdesinde iletilir
+
+## Reçete: düz PHP giriş
+
+```php
+use Kikko\Paysera\PayseraClient;
+
+$config = require 'vendor/kikko/paysera-php/config/paysera.php';
+$paysera = PayseraClient::fromConfig($config);
+```
+
+## Reçete: Checkout Classic ödeme
+
+```php
+$signed = $paysera->classic()->builder()
+    ->orderId('SIP-1001')
+    ->amountFromDecimal('10.00', 'EUR')
+    ->currency('EUR')
+    ->acceptUrl('https://magaza.ornek/ok')
+    ->cancelUrl('https://magaza.ornek/iptal')
+    ->callbackUrl('https://magaza.ornek/callback')
+    ->payText('Sipariş SIP-1001')
+    ->test(false);
+
+header('Location: ' . $signed->redirectUrl(), true, 302);
+// $signed->toHtml() otomatik POST formu üretir. Parola çıktıda yoktur.
+```
+
+Dizi biçimi paymentRequest([...]) aynı zorunlu alanları ister: projectid, orderid, accepturl, cancelurl, callbackurl, version, amount, currency.
+projectid config'ten gelir. orderid en çok 40 karakter, projectid en çok 11 hane.
+sign_password ve sign extra() ile reddedilir.
+test true ise test=1 yazılır. false ise parametre yazılmaz.
+onlyPayments / disallowPayments virgül listesi. periodicPayments öneki periodic_payments_. beneficiary öneki beneficiary_.
+
+Kodlama: data = strtr(base64_encode(http_build_query), '+/', '-_'), dolgu = kalır.
+sign = md5(data + sign_password).
+
+## Reçete: Checkout Classic callback
+
+```php
+use Kikko\Paysera\Checkout\Classic\CallbackResponse;
+use Kikko\Paysera\Exception\SignatureVerificationException;
+
+try {
+    $callback = $paysera->classic()->parseCallback($_GET);
+} catch (SignatureVerificationException $e) {
+    http_response_code(400);
+    echo $e->getMessage();
+    return;
+}
+
+if ($callback->confirmsPayment('SIP-1001', 1000, 'EUR')) {
+    // status Paid (1) ve orderid, tutar, para birimi, test eşleşir
+}
+
+echo CallbackResponse::ok();
+```
+
+ss2: openssl_verify(ham data, base64url decode imza, public key, OPENSSL_ALGO_SHA1).
+Açık anahtar sırası: enjekte PEM, dosya önbelleği, GET https://www.paysera.com/download/public.key (TTL 86400).
+ss3 varsa SHA-256. Parola varsa ve ss1 geldiyse md5 de tutmak zorundadır.
+İmza alanı yoksa AES-256-GCM. IV uzunluğu openssl_cipher_iv_length('aes-256-gcm') = 12. Etiket son 16 bayt. Anahtar ham parola.
+require_ss2 varsayılan true. allow_ss1_fallback varsayılan false.
+PaymentStatus: 0 NotPaid, 1 Paid, 2 Accepted, 3 AdditionalInfo, 4 PaidWithoutBankConfirmation, 5 Refunded.
+confirmsOrder() yalnızca Paid.
+Aynı orderid tekrar gelebilir. Kapatma tek seferlik olmalıdır.
+Classic iade API'si yoktur.
+
+Ödeme yöntemleri:
+
+```php
+$methods = $paysera->classic()->getPaymentMethods('EUR', 1000, 'LIT', 'LT');
+```
+
+URL: {payment_methods_url}/{projectId}/currency:{c}/amount:{kuruş}/language:{lang}
+country yerelde süzülür.
+
+## Reçete: Checkout Modern
+
+Token: POST {token_url} form grant_type=client_credentials, client_id, client_secret, isteğe bağlı scope. Basic yok.
+Önbellek expires_in-30, alt sınır 60 sn. HTTP 401 token'ı düşürür, bir kez yeniler.
+Ayrı sandbox yok. Sipariş oluşturmada idempotency key yok. Tekrar ikinci sipariş açar.
+
+```php
+use Kikko\Paysera\Support\Money;
+
+$checkout = $paysera->modern()->startCheckout(
+    [
+        'purchase' => [
+            'reference' => 'SIP-2002',
+            'amount' => Money::fromDecimal('25.50', 'EUR'),
+            'currency' => 'EUR',
+        ],
+    ],
+    [
+        'name' => 'Sipariş SIP-2002',
+        'experience' => ['language' => 'lit'],
+    ]
+);
+$order = $checkout['order'];
+$link = $checkout['payment_link'];
+```
+
+startCheckout yeni uç değildir: POST /merchant-order/integration/v1/orders sonra POST /checkout-payment-link/integration/v1/payment-links.
+createOrder purchase.reference, purchase.currency ve (payer_sets_amount true değilse) purchase.amount (pozitif int) ister.
+createPaymentLink order_id, name, experience.language ister. startCheckout order_id'yi yanıtın order_id veya id alanından yazar.
+
+```php
+$paysera->modern()->listOrders(['status' => ['paid', 'canceled']]);
+// sorgu: status=paid&status=canceled
+$paysera->modern()->updateOrder($orderId, ['amount' => 2000]);
+```
+
+updateOrder en az reference, amount veya currency ister. amount pozitif int. currency ISO 4217.
+OrderStatus: pending_payment, paid, canceled, closed. fromPaysera('cancelled') => canceled.
+
+İade. Idempotency-Key zorunlu. Aynı anahtar+gövde 200, aynı anahtar+farklı gövde 409, ilk başarı 201.
+payer_iban ve payer_name birlikte gider.
+
+```php
+$key = $paysera->modern()::refundIdempotencyKey();
+$paysera->modern()->getRefundEligibility($paymentId);
+$paysera->modern()->createRefund($paymentId, 1000, 'EUR', $key, 'SIP-2002');
+$paysera->modern()->getRefund($paymentId, $refundId);
+$paysera->modern()->listRefunds($paymentId);
+```
+
+Yollar /payment-executor/integration/v1/payments/{id}/refunds ve .../eligibility.
+
+Webhook. Ham gövde. Başlık X-Paysera-Signature = hex hmac_sha256(client_secret, raw body).
+X-Paysera-Signature-Alg varsa HMAC-SHA256 olmalı. Karşılaştırma hash_equals.
+
+```php
+$event = $paysera->modern()->parseWebhook($rawBody, $headers);
+$event->qualifiedName(); // type/name
+$event->isKnown();
+$event->callbackId();
+$event->requestId();
+$event->createdAt();
+$event->isTest();
+```
+
+WebhookEvent::KNOWN:
+- order/amount_paid_updated
+- payment/status_updated
+- payment/payer.details_updated
+- refund/status_updated
+- order/status_updated
+
+PaymentAttemptStatus webhook kümesi: pending_settlement, settled, failed, rejected, canceled, expired, refunded, chargeback.
+RefundStatus: initiated, processing, completed, failed.
+Ayrı GET /payments/{id} şablonu sabitlenmemiştir.
+
+## Reçete: Transfer
+
+Taban https://wallet.paysera.com/transfer/rest/v1. MAC. Üretim, gerçek para.
+amount.amount string. SDK kuruşa çevirmez.
+
+```php
+$transfer = $paysera->transfers()->createTransfer([
+    'amount' => ['amount' => '10.00', 'currency' => 'EUR'],
+    'beneficiary' => $beneficiary,
+    'payer' => $payer,
+]);
+$id = (string) $transfer['id'];
+$paysera->transfers()->registerTransfer($id);
+$paysera->transfers()->signTransfer($id);
+$paysera->transfers()->getTransfer($id);
+$paysera->transfers()->listTransfers(['debit_account_number' => $account]);
+$paysera->transfers()->cancelTransfer($id);
+```
+
+listTransfers debit_account_number veya credit_account_number ister. İkisi yoksa ValidationException, istek yok.
+Durumlar: new, registered, signed, done, rejected, failed.
+DELETE durumu rejected yapar.
+Tek pencere yolu request() ile çağrılır.
+
+MAC normalleştirme, her satır \n ile biter:
+timestamp, nonce, UPPER method, full path+query, lowercase host, port (https 443, http 80), ext.
+body boş değilse ext içinde body_hash=urlencode(base64(sha256(body))).
+Boş gövde hash'i yazılmaz. Boş SHA-256 base64: 47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=
+mac = base64(hash_hmac('sha256', normalized, mac_key, true)). Anahtar base64 çözülmez.
+Nonce 32 alfasayısal. ext isteğe bağlı project_id ve location_id.
+Her yeniden denemede ts ve nonce yenilenir.
+
+## Reçete: Cüzdan
+
+Taban https://wallet.paysera.com/rest/v1. MAC.
+price, ekstre tutarı, sufficient-amount minor birimdir.
+
+```php
+$paysera->wallet()->getWallet('me');
+$paysera->wallet()->findWallet(['account_number' => $account]); // tam bir parametre
+$paysera->wallet()->listWallets();
+$paysera->wallet()->getBalance('me');
+$paysera->wallet()->getStatements('me', ['limit' => 50]); // limit 1–200
+$paysera->wallet()->getReservationStatements('me');
+$paysera->wallet()->hasSufficientAmount('me', 1000, 'EUR');
+$paysera->wallet()->updateWallet($id, $body);
+$paysera->wallet()->createPayment(['price' => 1500, 'currency' => 'EUR']);
+$paysera->wallet()->createTransaction($transaction);
+$paysera->wallet()->createAllowance($allowance);
+$paysera->wallet()->convertCurrency([
+    'account_number' => $account,
+    'from_currency' => 'EUR',
+    'to_currency' => 'USD',
+    'from_amount' => 1000,
+]);
+```
+
+convertCurrency account_number, from_currency, to_currency ve şu dörtlüden tam birini ister: from_amount, from_amount_decimal, to_amount, to_amount_decimal.
+findWallet tam bir dolu parametre ister.
+HTTP 401 AuthenticationException. HTTP 403 ApiException.
+
+## Reçete: Recurring
+
+Checkout tabanı https://checkout-eu-a.paysera.com/checkout/rest/v1
+Bildirim tabanı https://checkout-eu-a.paysera.com/notification/rest/v1
+MAC. Üretim. Visa/Mastercard kart formu.
+Herkese açık ve Authorization gönderilmeyen uçlar: public-info, set-missing-email, methods.
+Taşımanın varsayılan authenticator'ı null olmalıdır. MAC istemciye verilir.
+
+```php
+$created = $paysera->recurring()->createPaymentRequest([
+    'order_id' => 'ABO-1',
+    'accept_url' => 'https://magaza.ornek/ok',
+    'cancel_url' => 'https://magaza.ornek/iptal',
+    'callback_url' => 'https://magaza.ornek/recurring/callback',
+    'token_strategy' => 'required',
+    'payer' => $payer,
+    'price' => ['amount' => '9.99', 'currency' => 'EUR'],
+]);
+$notice = $paysera->recurring()->parseCallback($rawBody);
+$token = $notice->issuedToken();
+$paysera->recurring()->authorize($nextId, (string) $token);
+$paysera->recurring()->getMethods($id);          // imzasız
+$paysera->recurring()->getPublicInfo($id);       // imzasız
+$paysera->recurring()->setMissingEmail($id, $email); // imzasız, json {"email":"..."}
+$paysera->recurring()->setEmail($id, $email);    // MAC, json {"email":"..."}
+$paysera->recurring()->listNotifications();
+$paysera->recurring()->markNotificationRead($notificationId);
+```
+
+business_id gövdede yoksa config recurring.business_id yazılır.
+price.amount string ve /^\d+(\.\d+)?$/ olmalı.
+PaymentRequestStatus: new, processing, authorized, captured, canceled, instantly_refunded.
+parseCallback imza algoritması iddia etmez. issued_token yolu: data.payment_request.issued_token.
+cancelPaymentRequest() ValidationException fırlatır, HTTP yok.
+set-email anahtarı email'dir. Şema farklıysa request('PUT', '/payment-requests/{id}/set-email', ['json' => ...]).
+
+## Reçete: Delivery
+
+Taban https://delivery-api.paysera.com/rest/v1
+MAC id = delivery.project_id veya mac.id. MAC key = delivery.sign_password veya mac.key.
+Belge kapsamı LT, LV, EE. SDK ülke kesmez.
+
+```php
+$paysera->delivery()->createOrder($order);
+$paysera->delivery()->listOrders();
+$paysera->delivery()->getGateways($filter); // PUT /gateways
+$paysera->delivery()->getGateway($id);
+$paysera->delivery()->generateLabel($orderId);   // POST, JSON
+$pdf = $paysera->delivery()->downloadLabel($orderId); // GET, ham PDF
+```
+
+## Reçete: POS
+
+Üretim https://pos.paysera.com/eapi/v1
+Demo https://pos-demo.paysera.com/eapi/v1
+Bearer PAT (PAYSERA_POS_TOKEN). Tutarlar ana birim string. Sayfalama page, pageSize.
+
+```php
+$paysera->pos()->listOrders(['page' => 1, 'pageSize' => 20]);
+$paysera->pos()->createOrder($order);
+$paysera->pos()->getOrder($id);
+$paysera->pos()->updateOrder($id, $patch);
+$paysera->pos()->cancelOrder($id); // POST /orders/{id}/cancel, 204
+$paysera->pos()->listCashRegisters();
+$paysera->pos()->listInvoices();
+```
+
+## Reçete: LightSMS
+
+Taban https://www.lightsms.com/external/get/
+İmza: ksort, signature hariç, yalnızca değerleri birleştir, API anahtarını sona ekle, md5 hex.
+Anahtar istekte gitmez. Timestamp 10 saniye. Sandbox yok.
+
+Doğrulanmış vektör: md5("YourLoginjson1732809600your_api_key_here") = 969d5f5cfe9120c85bc1b3a358b448f9
+
+```php
+use Kikko\Paysera\Sms\LightSmsSigner;
+
+LightSmsSigner::sign(['login' => 'YourLogin', 'return' => 'json', 'timestamp' => '1732809600'], 'your_api_key_here');
+$paysera->sms()->send('37060000000', 'Merhaba', 'MAGAZA');
+$paysera->sms()->getStatus($smsId);
+$paysera->sms()->getSenders();
+$paysera->sms()->call('balance.php'); // ad ^[a-z0-9_-]+\.php$ ve resmi referanstan
+```
+
+Sabit metotların betikleri: timestamp.php, send.php, status.php, senders.php.
+
+## Reçete: Open Banking Berlin Group 1.3
+
+Taban https://open-banking-api.paysera.com/xs2a/berlin/1.3/v1
+QWAC mTLS (cert_path, key_path). QSealC yok. Sertifikasız çağrı AuthenticationException, istek yok.
+Georgia OB başka standarttır. base_url config ile değişir. SDK o host'u uydurmaz.
+
+PaymentProduct:
+- sepa-credit-transfers
+- instant-sepa-credit-transfers
+- target-2-payments
+- domestic-ron-transfers
+
+```php
+use Kikko\Paysera\OpenBanking\PaymentProduct;
+
+$paysera->openBanking()->initiatePayment(PaymentProduct::SepaCreditTransfers, $body, [
+    'TPP-Redirect-URI' => 'https://tpp.test/ok',
+]);
+$paysera->openBanking()->getPayment(PaymentProduct::SepaCreditTransfers, $paymentId);
+$paysera->openBanking()->getPaymentStatus(PaymentProduct::SepaCreditTransfers, $paymentId);
+$paysera->openBanking()->listPaymentAuthorisations(PaymentProduct::SepaCreditTransfers, $paymentId);
+$paysera->openBanking()->createConsent([
+    'access' => $access,
+    'recurringIndicator' => true,
+    'validUntil' => '2026-12-31',
+    'frequencyPerDay' => 4,
+    'combinedServiceIndicator' => false,
+]);
+$paysera->openBanking()->listAccounts($consentId, ['withBalance' => true]);
+$paysera->openBanking()->getBalances($accountId, $consentId);
+$paysera->openBanking()->listTransactions($accountId, $consentId, ['bookingStatus' => 'booked']);
+$paysera->openBanking()->getTransaction($accountId, $transactionId, $consentId);
+```
+
+POST /payments/{product}/{id}/authorisations desteklenmez (yönlendirmeli OAuth).
+cancelPayment() ValidationException, HTTP yok.
+bookingStatus yalnızca booked, pending, both.
+AIS başlıkları: Authorization Bearer, Consent-ID, X-Request-ID UUID.
+Kart hesabı ayrı path değildir. Kart hesap id'si accounts transactions kaynağında kullanılır.
+Rıza zorunlu alanları: access (nesne), recurringIndicator, validUntil, frequencyPerDay, combinedServiceIndicator.
+
+## Reçete: hesap bildirimi
+
+POST data + sign. RSA-SHA1 ham data üzerinde. Aynı Classic açık anahtarı. Yanıt OK ile başlar. statement_id ile tekilleştirin.
+
+```php
+$notice = $paysera->notifications()->parse($_POST);
+$notice->statementId();
+$notice->type();
+$notice->amount();
+$notice->currency();
+$notice->account();
+$notice->isCredit();
+echo $paysera->notifications()->ok();
+```
+
+## Reçete: Laravel
+
+```php
+use Kikko\Paysera\Checkout\Classic\CallbackResponse;
+use Kikko\Paysera\Laravel\Paysera;
+
+$signed = Paysera::classic()->builder()
+    ->orderId((string) $order->getKey())
+    ->amountFromDecimal($order->total, 'EUR')
+    ->currency('EUR')
+    ->acceptUrl(route('paysera.accept'))
+    ->cancelUrl(route('paysera.cancel'))
+    ->callbackUrl(route('paysera.callback'))
+    ->payText('Sipariş ' . $order->getKey())
+    ->test(app()->environment('local'));
+
+return response($signed->toHtml());
+```
+
+```php
+$data = Paysera::classic()->parseCallback($request->query());
+if ($data->confirmsPayment((string) $order->public_id, $order->amount_minor, $order->currency, (bool) config('paysera.checkout.classic.test'))) {
+    $order->markPaidOnce();
+}
+return response(CallbackResponse::ok(), 200, ['Content-Type' => 'text/plain']);
+```
+
+```php
+$event = Paysera::modern()->parseWebhook($request->getContent(), $request->headers->all());
+```
+
+Kapsayıcı: Kikko\Paysera\PayseraClient ve paysera aynı singleton.
+İşi serileştirmeyin. Facade'i handle() içinde çağırın.
+
+## Reçete: hatalar
+
+```php
+use Kikko\Paysera\Exception\ApiException;
+use Kikko\Paysera\Exception\AuthenticationException;
+use Kikko\Paysera\Exception\PayseraException;
+use Kikko\Paysera\Exception\SignatureVerificationException;
+use Kikko\Paysera\Exception\ValidationException;
+
+try {
+    $paysera->modern()->getOrder($id);
+} catch (ValidationException $e) {
+    // yerel, HTTP yok
+} catch (AuthenticationException $e) {
+    // kimlik eksik veya 401
+} catch (SignatureVerificationException $e) {
+    // imza
+} catch (ApiException $e) {
+    $e->statusCode;
+    $e->errorCode;
+    $e->responseBody;
+    $e->errorProperties;
+} catch (PayseraException $e) {
+}
+```
+
+HTTP: retries = ilk denemeden sonraki ek deneme. GET HEAD PUT DELETE OPTIONS 5xx ve bağlantı hatasında yinelenir.
+POST ve PATCH yalnızca 429, retry_unsafe true ise 5xx de. Retry-After uygulanır, bekleme tavanı 5 sn, aksi halde üstel.
+MAC her denemede yeniden imzalanır.
+
+## ClassicError::MAP
+
+- 0x6 projectid eksik veya proje bulunamadı
+- 0x7 test=1 var ama projede test ödemesi kapalı
+- 0x11x0 proje henüz kontrol edilmemiş
+- 0x13 URL uyuşmazlığı
+- 0x14 geçersiz imza
+
+describe() bilmediği kodda null döner.
+
+## Kaçış kapağı
+
+```php
+$paysera->transfers()->request('GET', '/transfers/' . rawurlencode($id) . '/some-published-path');
+$paysera->delivery()->requestRaw('GET', '/orders/' . rawurlencode($id) . '/label');
+```
+
+$path resmi belgedeki göreli yoldur. https:// ile başlarsa taban yok sayılır.
+options: query, json, headers, body, accept. query dizisi tekrarlı anahtar üretir. bool true/false yazılır.
+
+# Public API yansıması
+
+## final class Kikko\Paysera\Checkout\Classic\CallbackData
+/**
+ * Doğrulanmış Checkout Classic callback alanları.
+ *
+ * 1.6–1.8: `amount` ve `currency` minor birimdedir (kuruş). `payamount` / `paycurrency` ödeyenin ödediğidir.
+ * 1.9: `request_amount` / `request_currency` ve `pay_amount` / `pay_currency` ana birimdedir ("125.4").
+ * Bilinmeyen anahtarlar `all()` içindedir; Paysera yeni alan eklediğinde kaybolmazlar.
+ */
+__construct(array $parameters)
+/**
+     * @param array<string, string> $parameters
+     */
+all(): array
+/**
+     * @return array<string, string>
+     */
+get(string $key, ?string $default = NULL): ?string
+projectId(): ?string
+orderId(): ?string
+version(): ?string
+status(): ?Kikko\Paysera\Checkout\Classic\PaymentStatus
+rawStatus(): ?string
+isTest(): bool
+payment(): ?string
+country(): ?string
+language(): ?string
+requestId(): ?string
+name(): ?string
+surname(): ?string
+email(): ?string
+payText(): ?string
+orderAmountMinor(?string $currency = NULL): ?int
+/**
+     * Sipariş tutarını minor birimde döndürür.
+     * 1.9 `request_amount` ana birimden çevrilir. Eski sürümde `amount` zaten minor birimdedir.
+     */
+paidAmountMinor(?string $currency = NULL): ?int
+/**
+     * Ödeyenin ödediği tutar, minor birim. Kur çevrimi sonrası değer olabilir; sipariş tutarıyla karıştırmayın.
+     */
+orderCurrency(): ?string
+isSpecification19(): bool
+matches(string $orderId, int $amountMinor, string $currency, bool $test = false): bool
+/**
+     * Sipariş kimliği, tutar, para birimi ve test bayrağı kendi kaydınızla uyuşuyor mu.
+     * status kontrolü yapmaz.
+     */
+confirmsPayment(string $orderId, int $amountMinor, string $currency, bool $test = false): bool
+/**
+     * status=1 ve matches(). Yalnızca bu true ise siparişi ödenmiş yapın.
+     */
+
+## final class Kikko\Paysera\Checkout\Classic\CallbackParser
+/**
+ * Callback `data`, `ss1`, `ss2` ve 1.9 `ss3` alanlarını doğrular.
+ *
+ * Varsayılan: ss2 zorunludur. ss3 geldiyse o da doğrulanır.
+ * ss1, parola verildiyse ve alanda varsa ayrıca doğrulanır.
+ * Hiç imza yoksa veri proje parolasıyla AES-256-GCM kabul edilir (proje şifrelemesi açıksa).
+ * allowSs1Fallback true ise ss2 yokken yalnızca ss1 kabul edilir; üretimde kapalı tutun.
+ */
+__construct(Kikko\Paysera\Checkout\Classic\PublicKeyProvider $publicKeys, ?string $password = NULL, ?string $expectedProjectId = NULL, bool $requireSs2 = true, bool $allowSs1Fallback = false)
+parse(array $query): Kikko\Paysera\Checkout\Classic\CallbackData
+/**
+     * @param array<string, mixed> $query
+     */
+
+## final class Kikko\Paysera\Checkout\Classic\CallbackResponse
+/**
+ * Classic callback ve hesap bildirimi başarı gövdesi. Düz metin "OK" olmalı veya "OK" ile başlamalıdır.
+ */
+const OK = 'OK'
+static ok(): string
+static startsWithOk(string $body): bool
+
+## final class Kikko\Paysera\Checkout\Classic\CheckoutClassicClient
+/**
+ * Checkout Classic (WebToPay).
+ *
+ * Ödeme adresi: https://www.paysera.com/pay/
+ * Yöntem listesi: https://www.paysera.com/payment-methods/{projectId}/currency:{currency}/amount:{amount}/language:{language}
+ *
+ * Ayrı bir sandbox yoktur. test=1, projede "Allow test payments" açıksa üretim sisteminde test ödemesi yapar.
+ * Sipariş yalnızca doğrulanmış callback ve status=1 ile onaylanır. accepturl kanıt değildir.
+ * Classic için iade API'si yoktur.
+ */
+__construct(string $projectId, string $signPassword, string $payUrl = 'https://www.paysera.com/pay/', string $paymentMethodsUrl = 'https://www.paysera.com/payment-methods/', string $version = '1.8', bool $test = false, ?Kikko\Paysera\Http\Transport $transport = NULL, ?Kikko\Paysera\Checkout\Classic\PublicKeyProvider $publicKeys = NULL, bool $requireSs2 = true, bool $allowSs1Fallback = false)
+builder(): Kikko\Paysera\Checkout\Classic\PaymentRequestBuilder
+paymentRequest(Kikko\Paysera\Checkout\Classic\PaymentRequestBuilder|array $request): Kikko\Paysera\Checkout\Classic\SignedPaymentRequest
+/**
+     * @param PaymentRequestBuilder|array<string, scalar|null> $request
+     */
+parseCallback(array $query): Kikko\Paysera\Checkout\Classic\CallbackData
+/**
+     * @param array<string, mixed> $query Genelde $_GET veya POST gövdesi
+     */
+getPaymentMethods(?string $currency = NULL, ?int $amount = NULL, ?string $language = NULL, ?string $country = NULL): array
+/**
+     * Ülke, para birimi ve tutara göre ödeme yöntemleri.
+     * amount minor birimdedir ve URL'deki amount segmentine yazılır.
+     * country verilirse liste yerelde ülke koduna göre süzülür.
+     *
+     * @return list<PaymentMethod>
+     */
+
+## final class Kikko\Paysera\Checkout\Classic\ClassicError
+/**
+ * Doğrulanmış Checkout Classic hata kodları.
+ * Tam liste: https://developers.paysera.com/guides/checkout-classic/error-codes
+ */
+const MAP = {"0x6":"projectid eksik veya proje bulunamadı","0x7":"İstekte test=1 var ama projede test ödemesine izin kapalı","0x11x0":"Proje henüz kontrol edilmemiş","0x13":"URL uyuşmazlığı","0x14":"Geçersiz imza"}
+static describe(string $code): ?string
+
+## final class Kikko\Paysera\Checkout\Classic\Codec
+/**
+ * Checkout Classic base64url ve proje parolasıyla AES-256-GCM.
+ *
+ * Şifreli callback biçimi lib-webtopay WebToPay_Util::decryptGCM ile aynıdır:
+ * IV (12 bayt) + ciphertext + tag (16 bayt). Anahtar, proje parolasının kendisidir.
+ */
+static encode(string $plain): string
+static decode(string $encoded): string
+static signSs1(string $encodedData, string $password): string
+static parseQuery(string $query): array
+/**
+     * @return array<string, string>
+     */
+static decryptGcm(string $binary, string $password): string
+
+## final class Kikko\Paysera\Checkout\Classic\PaymentMethod
+/**
+ * Checkout Classic ödeme yöntemi XML kaydı.
+ *
+ * @phpstan-type AttributeMap array<string, string>
+ */
+public readonly string $countryCode
+public readonly string $countryTitle
+public readonly string $key
+public readonly string $title
+public readonly ?string $logoUrl
+public readonly ?string $minAmount
+public readonly ?string $maxAmount
+public readonly ?string $currency
+public readonly array $attributes
+__construct(string $countryCode, string $countryTitle, string $key, string $title, ?string $logoUrl, ?string $minAmount, ?string $maxAmount, ?string $currency, array $attributes)
+/**
+     * @param array<string, string> $attributes
+     */
+
+## final class Kikko\Paysera\Checkout\Classic\PaymentRequestBuilder
+/**
+ * Checkout Classic ödeme isteği.
+ *
+ * Zorunlu alanlar: projectid, orderid, accepturl, cancelurl, callbackurl, version.
+ * amount ve currency resmi özet tabloda zorunludur; bu builder da ikisini ister.
+ * amount minor birimdedir (1000 = 10.00 EUR). Ana birim için amountFromDecimal() kullanın.
+ */
+__construct(string $defaultVersion = '1.8')
+projectId(string|int $projectId): self
+orderId(string $orderId): self
+amount(int $amount): self
+/**
+     * Minor birim. 10.00 EUR için 1000.
+     */
+amountFromDecimal(string $major, string $currency): self
+/**
+     * "10.50" EUR -> amount=1050.
+     */
+currency(string $currency): self
+acceptUrl(string $url): self
+cancelUrl(string $url): self
+callbackUrl(string $url): self
+version(string $version): self
+/**
+     * "1.8" veya "1.9". 1.9 callback'te ss3 (RSA-SHA256) ve ana birim tutarlar gelir.
+     */
+country(string $country): self
+language(string $language): self
+/**
+     * Arayüz dili. Classic istekte ISO 639-2/B (ENG, LIT, RUS...).
+     */
+payment(string $payment): self
+payText(string $payText): self
+email(string $email): self
+firstName(string $name): self
+lastName(string $name): self
+street(string $street): self
+city(string $city): self
+state(string $state): self
+zip(string $zip): self
+countryCode(string $countryCode): self
+test(bool $test): self
+/**
+     * true ise test=1 gider. false ise parametre hiç yazılmaz (canlı ödeme).
+     */
+onlyPayments(array|string $methods): self
+/**
+     * @param list<string>|string $methods
+     */
+disallowPayments(array|string $methods): self
+/**
+     * @param list<string>|string $methods
+     */
+timeLimit(string $timeLimit): self
+/**
+     * "yyyy-mm-dd HH:MM:SS", Europe/Vilnius. En az 12 dakika, en fazla 3 gün.
+     */
+personCode(string $personCode): self
+buyerConsent(bool $consent): self
+/**
+     * 1 = PIS onay adımını atlar. Zorunlu metin sizin sayfanızda gösterilmelidir.
+     */
+periodicPayments(array $fields): self
+/**
+     * periodic_payments_* alanları. Anahtarlara önek yoksa eklenir.
+     *
+     * @param array<string, scalar|null> $fields
+     */
+beneficiary(array $fields): self
+/**
+     * PIS ile başka IBAN'a tahsilat. Anahtarlara beneficiary_ öneki yoksa eklenir.
+     *
+     * @param array<string, scalar|null> $fields
+     */
+extra(array $fields): self
+/**
+     * Belgelenmiş ek alanlar veya Paysera'nın sonradan eklediği parametreler.
+     *
+     * @param array<string, scalar|null> $fields
+     */
+toArray(): array
+/**
+     * @return array<string, scalar>
+     */
+
+## final enum Kikko\Paysera\Checkout\Classic\PaymentStatus implements UnitEnum, BackedEnum
+/**
+ * Checkout Classic callback status alanı.
+ *
+ * Yalnızca Paid (1) siparişi ödenmiş yapar.
+ * Accepted (2) henüz gerçekleşmemiş bir ödeme emridir.
+ * PaidWithoutBankConfirmation (4) beneficiary/PIS akışıdır; parayı ayrıca kontrol edin.
+ * Refunded (5) yalnızca spesifikasyon 1.9'da gelir.
+ */
+cases: NotPaid = 0, Paid = 1, Accepted = 2, AdditionalInfo = 3, PaidWithoutBankConfirmation = 4, Refunded = 5
+public readonly string $name
+public readonly int $value
+label(): string
+confirmsOrder(): bool
+static cases(): array
+static from(string|int $value): static
+static tryFrom(string|int $value): ?static
+
+## final class Kikko\Paysera\Checkout\Classic\PublicKeyProvider
+/**
+ * https://www.paysera.com/download/public.key indirir ve isteğe bağlı dosyaya önbellekler.
+ * Testte veya kısıtlı ortamda PEM doğrudan verilebilir.
+ */
+__construct(?string $pem = NULL, string $url = 'https://www.paysera.com/download/public.key', ?string $cachePath = NULL, int $ttlSeconds = 86400, ?Kikko\Paysera\Http\Transport $transport = NULL)
+get(): string
+
+## final class Kikko\Paysera\Checkout\Classic\Rsa
+/**
+ * Paysera açık anahtarıyla RSA doğrulama. ss2 SHA-1, ss3 ve bazı bildirimler SHA-256 kullanır.
+ * Açık anahtar sertifika PEM'i de kabul edilir.
+ */
+static verify(string $data, string $signatureBase64Url, string $publicKeyPem, int $algorithm): void
+
+## final class Kikko\Paysera\Checkout\Classic\SignedPaymentRequest
+/**
+ * Paysera ödeme sayfasına gidecek data + sign çifti.
+ */
+public readonly string $data
+public readonly string $sign
+public readonly string $payUrl
+__construct(string $data, string $sign, string $payUrl)
+redirectUrl(): string
+toHtml(string $formId = 'paysera-checkout', bool $autoSubmit = true): string
+/**
+     * Otomatik gönderilen HTML formu. Parola bu çıktıda yer almaz.
+     */
+
+## final class Kikko\Paysera\Checkout\Modern\CheckoutModernClient extends Kikko\Paysera\Http\ApiClient
+/**
+ * Checkout Modern. Taban: https://api.paysera.com
+ * Kimlik: OAuth2 client_credentials, Authorization: Bearer.
+ *
+ * Sipariş oluşturmada idempotency key yoktur. purchase.reference benzersiz zorlanmaz;
+ * aynı isteği tekrar göndermek ikinci bir sipariş açar. Tekrarları siz engelleyin.
+ * Tutarlar minor birimdedir.
+ *
+ * Ayrı sandbox yoktur. Test, Merchant Portal'da projenin Test Mode'u ile açılır.
+ */
+__construct(Kikko\Paysera\Http\Transport $transport, string $baseUrl, Kikko\Paysera\Http\RequestAuthenticator $authenticator, string $clientSecret = '')
+createOrder(array $order): array
+/**
+     * POST /merchant-order/integration/v1/orders
+     *
+     * @param array<string, mixed> $order
+     * @return array<mixed>
+     */
+getOrder(string $orderId): array
+/**
+     * GET /merchant-order/integration/v1/orders/{id}
+     *
+     * @return array<mixed>
+     */
+listOrders(array $query = []): array
+/**
+     * GET /merchant-order/integration/v1/orders
+     * Tekrarlı süzgeçleri dizi verin: ['status' => ['paid', 'canceled']].
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+updateOrder(string $orderId, array $patch): array
+/**
+     * PATCH /merchant-order/integration/v1/orders/{id}
+     * Ödeme alınmadan önce kısmi güncelleme. En az reference, amount veya currency gerekir.
+     * amount veya currency değişince aktif ödeme linki iptal olur.
+     *
+     * @param array<string, mixed> $patch
+     * @return array<mixed>
+     */
+createPaymentLink(array $link): array
+/**
+     * POST /checkout-payment-link/integration/v1/payment-links
+     *
+     * @param array<string, mixed> $link
+     * @return array<mixed>
+     */
+startCheckout(array $order, array $link): array
+/**
+     * Sipariş oluşturup ardından ödeme linki üretir. Yeni bir Paysera yolu değildir.
+     * Tekrar çağrı ikinci sipariş açar.
+     *
+     * @param array<string, mixed> $order
+     * @param array<string, mixed> $link
+     * @return array{order: array<mixed>, payment_link: array<mixed>}
+     */
+getPaymentMethods(array $query = []): array
+/**
+     * GET /checkout-project/integration/v1/methods
+     * amount ve currency birlikte verilirse limit süzgeci uygulanır. amount minor birimdir.
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+getRefundEligibility(string $paymentId): array
+/**
+     * GET /payment-executor/integration/v1/payments/{paymentId}/refunds/eligibility
+     *
+     * @return array<mixed>
+     */
+createRefund(string $paymentId, int $amount, string $currency, string $idempotencyKey, ?string $reference = NULL, ?string $payerIban = NULL, ?string $payerName = NULL): array
+/**
+     * POST /payment-executor/integration/v1/payments/{paymentId}/refunds
+     * Idempotency-Key zorunludur. Aynı anahtar + aynı gövde 200, farklı gövde 409 döner.
+     * amount minor birimdir.
+     *
+     * @return array<mixed>
+     */
+static refundIdempotencyKey(): string
+getRefund(string $paymentId, string $refundId): array
+/**
+     * GET /payment-executor/integration/v1/payments/{paymentId}/refunds/{refundId}
+     *
+     * @return array<mixed>
+     */
+listRefunds(string $paymentId, array $query = []): array
+/**
+     * GET /payment-executor/integration/v1/payments/{paymentId}/refunds
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+parseWebhook(string $rawBody, array $headers): Kikko\Paysera\Checkout\Modern\WebhookEvent
+/**
+     * Ham gövde ve başlıklardan webhook doğrular. 2xx yanıtı siz dönersiniz.
+     * 401 tekrar denemelerini hemen keser; iş kuralları hatasında 2xx dönmeyin ki Paysera yeniden denesin.
+     *
+     * @param array<string, string> $headers
+     */
+
+## final enum Kikko\Paysera\Checkout\Modern\OrderStatus implements UnitEnum, BackedEnum
+/**
+ * Checkout Modern sipariş durumu.
+ * Webhook'ta "cancelled" yazımı da gelebilir; fromPaysera() onu canceled'a çevirir.
+ */
+cases: PendingPayment = 'pending_payment', Paid = 'paid', Canceled = 'canceled', Closed = 'closed'
+public readonly string $name
+public readonly string $value
+static fromPaysera(string $status): ?self
+static cases(): array
+static from(string|int $value): static
+static tryFrom(string|int $value): ?static
+
+## final enum Kikko\Paysera\Checkout\Modern\PaymentAttemptStatus implements UnitEnum, BackedEnum
+/**
+ * Ödeme denemesi durumları.
+ * Webhook yalnızca pending_settlement, settled, failed, rejected, cancelled, expired, refunded, chargeback için gelir.
+ */
+cases: Initiated = 'initiated', AwaitingAuthorization = 'awaiting_authorization', Authorized = 'authorized', Processing = 'processing', PendingSettlement = 'pending_settlement', OnHold = 'on_hold', Settled = 'settled', Failed = 'failed', Rejected = 'rejected', Canceled = 'canceled', Expired = 'expired', Refunded = 'refunded', Chargeback = 'chargeback'
+public readonly string $name
+public readonly string $value
+static fromPaysera(string $status): ?self
+isWebhookStatus(): bool
+static cases(): array
+static from(string|int $value): static
+static tryFrom(string|int $value): ?static
+
+## final enum Kikko\Paysera\Checkout\Modern\RefundStatus implements UnitEnum, BackedEnum
+cases: Initiated = 'initiated', Processing = 'processing', Completed = 'completed', Failed = 'failed'
+public readonly string $name
+public readonly string $value
+static cases(): array
+static from(string|int $value): static
+static tryFrom(string|int $value): ?static
+
+## final class Kikko\Paysera\Checkout\Modern\WebhookEvent
+/**
+ * İmzası doğrulanmış Checkout Modern webhook'u.
+ *
+ * Bilinen olaylar: order/amount_paid_updated, payment/status_updated,
+ * payment/payer.details_updated, refund/status_updated, order/status_updated.
+ * Bilinmeyen olay doğrulandıktan sonra yok sayılmalıdır; parser onu düşürmez.
+ */
+const KNOWN = ["order/amount_paid_updated","payment/status_updated","payment/payer.details_updated","refund/status_updated","order/status_updated"]
+public readonly array $payload
+public readonly array $headers
+__construct(array $payload, array $headers)
+/**
+     * @param array<string, mixed> $payload
+     * @param array<string, string> $headers
+     */
+type(): string
+name(): string
+qualifiedName(): string
+isKnown(): bool
+callbackId(): ?string
+requestId(): ?string
+createdAt(): ?string
+isTest(): bool
+
+## final class Kikko\Paysera\Checkout\Modern\WebhookVerifier
+/**
+ * Checkout Modern webhook imzası.
+ *
+ * X-Paysera-Signature = hex(HMAC-SHA256(client_secret, ham gövde)).
+ * Gövdeyi yeniden serileştirmeyin. Karşılaştırma sabit zamanlıdır.
+ */
+__construct(string $clientSecret)
+verify(string $rawBody, array $headers): Kikko\Paysera\Checkout\Modern\WebhookEvent
+/**
+     * Üst bilgi değeri düz dize veya Laravel `headers->all()` listesi olabilir.
+     *
+     * @param array<string, mixed> $headers
+     */
+
+## final class Kikko\Paysera\Delivery\DeliveryClient extends Kikko\Paysera\Http\ApiClient
+/**
+ * Delivery API. Yalnızca Litvanya, Letonya ve Estonya.
+ *
+ * Taban: https://delivery-api.paysera.com/rest/v1
+ * MAC id = project_id, MAC secret = sign_password.
+ */
+createOrder(array $order): array
+/**
+     * POST /orders
+     *
+     * @param array<string, mixed> $order
+     * @return array<mixed>
+     */
+listOrders(array $query = []): array
+/**
+     * GET /orders
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+getGateways(array $filter): array
+/**
+     * PUT /gateways
+     * from_country_code, to_country_code ve shipments zorunludur.
+     *
+     * @param array<string, mixed> $filter
+     * @return array<mixed>
+     */
+getGateway(string|int $id): array
+/**
+     * GET /gateways/{id}
+     *
+     * @return array<mixed>
+     */
+generateLabel(string $orderId): array
+/**
+     * POST /orders/{id}/label
+     *
+     * @return array<mixed>
+     */
+downloadLabel(string $orderId): string
+/**
+     * GET /orders/{id}/label
+     * PDF gövdesini döndürür.
+     */
+
+## class Kikko\Paysera\Exception\ApiException extends Kikko\Paysera\Exception\PayseraException implements Throwable, Stringable
+/**
+ * Paysera HTTP yanıtı 4xx/5xx döndüğünde fırlatılır (401 hariç).
+ */
+public readonly int $statusCode
+public readonly ?string $errorCode
+public readonly string $responseBody
+public readonly array $errorProperties
+__construct(string $message, int $statusCode = 0, ?string $errorCode = NULL, string $responseBody = '', array $errorProperties = [], ?Throwable $previous = NULL)
+/**
+     * @param array<string, mixed> $errorProperties
+     */
+static fromHttp(int $status, string $body, array $headers = []): self
+/**
+     * @param array<string, string> $headers
+     */
+
+## class Kikko\Paysera\Exception\AuthenticationException extends Kikko\Paysera\Exception\PayseraException implements Throwable, Stringable
+/**
+ * Eksik kimlik bilgisi, geçersiz MAC/OAuth veya HTTP 401.
+ */
+
+## class Kikko\Paysera\Exception\PayseraException extends RuntimeException implements Stringable, Throwable
+/**
+ * Paysera SDK içindeki tüm hataların taban sınıfı.
+ */
+
+## class Kikko\Paysera\Exception\SignatureVerificationException extends Kikko\Paysera\Exception\PayseraException implements Throwable, Stringable
+/**
+ * ss1, ss2, ss3, Checkout Modern webhook veya hesap bildirimi imzası doğrulanamadı.
+ */
+
+## class Kikko\Paysera\Exception\ValidationException extends Kikko\Paysera\Exception\PayseraException implements Throwable, Stringable
+/**
+ * İstek Paysera'ya gönderilmeden önce yerel doğrulama başarısız oldu.
+ */
+
+## abstract class Kikko\Paysera\Http\ApiClient
+/**
+ * Modül istemcilerinin ortak tabanı. `request()` belgelenmemiş veya yeni yollar için kaçış kapağıdır.
+ */
+__construct(Kikko\Paysera\Http\Transport $transport, string $baseUrl, ?Kikko\Paysera\Http\RequestAuthenticator $authenticator = NULL)
+request(string $method, string $path, array $options = []): array
+/**
+     * Göreli yol Paysera'nın yayımladığı yol olmalıdır. Bu metot yol uydurmaz.
+     *
+     * @param array<string, mixed> $options Transport::send seçenekleri
+     * @return array<mixed>
+     */
+requestRaw(string $method, string $path, array $options = []): string
+/**
+     * @param array<string, mixed> $options
+     */
+
+## final class Kikko\Paysera\Http\BearerAuthenticator implements Kikko\Paysera\Http\RequestAuthenticator
+/**
+ * Sabit Bearer token (POS kişisel erişim anahtarı veya hazır bir OAuth token).
+ */
+__construct(string $token)
+authenticate(Psr\Http\Message\RequestInterface $request): Psr\Http\Message\RequestInterface
+
+## interface Kikko\Paysera\Http\Clock
+/**
+ * MAC zaman damgası için saat. Testlerde sabitlenir.
+ */
+now(): int
+
+## final class Kikko\Paysera\Http\GuzzleTransportFactory
+/**
+ * Varsayılan Guzzle 7 taşıyıcısı. PSR-18 istemcisi ayrıca verilebilir.
+ */
+static create(Kikko\Paysera\Http\TransportConfig $config, ?Kikko\Paysera\Http\RequestAuthenticator $authenticator = NULL, ?Psr\Http\Client\ClientInterface $http = NULL): Kikko\Paysera\Http\Transport
+static client(Kikko\Paysera\Http\TransportConfig $config): GuzzleHttp\Client
+
+## interface Kikko\Paysera\Http\InvalidatableAuthenticator implements Kikko\Paysera\Http\RequestAuthenticator
+/**
+ * Önbellekteki Bearer token'ı düşürmek için. HTTP 401 sonrası bir kez yeniden denenir.
+ */
+invalidate(): void
+
+## final class Kikko\Paysera\Http\MacAuthenticator implements Kikko\Paysera\Http\RequestAuthenticator
+/**
+ * Paysera MAC imzası.
+ *
+ * Normalize dize, her satırın sonunda `\n` olacak şekilde şunları birleştirir:
+ * timestamp, nonce, HTTP metodu, yol + sorgu, küçük harf host, port (HTTPS için her zaman 443), ext.
+ * mac = Base64(HMAC-SHA256(mac_key, normalize dize)).
+ *
+ * Gövde varsa ext `body_hash=` + urlencode(Base64(SHA-256(gövde))) olur.
+ * Gövde yoksa body_hash yazılmaz.
+ */
+__construct(Kikko\Paysera\Http\MacCredentials $credentials, Kikko\Paysera\Http\Clock $clock = \Kikko\Paysera\Http\SystemClock::__set_state(array(
+)), Kikko\Paysera\Http\NonceGenerator $nonces = \Kikko\Paysera\Http\RandomNonceGenerator::__set_state(array(
+   'length' => 32,
+)))
+authenticate(Psr\Http\Message\RequestInterface $request): Psr\Http\Message\RequestInterface
+normalizedString(Psr\Http\Message\RequestInterface $request, string $timestamp, string $nonce, string $ext): string
+/**
+     * Testlerin ve hata ayıklamanın aynı dizeyi üretmesi için açık bırakıldı.
+     */
+sign(Psr\Http\Message\RequestInterface $request, string $timestamp, string $nonce, string $ext): string
+buildExt(string $body): string
+
+## final class Kikko\Paysera\Http\MacCredentials
+/**
+ * OAuth 2.0 MAC kimlik bilgileri.
+ *
+ * Transfer, Wallet ve Recurring Billing'de `id` client_id, `key` mac_key'dir.
+ * Delivery API'de `id` project_id, `key` sign_password'dur.
+ * Bu değerler Paysera tarafından verilir; kendiniz üretmeyin ve koda gömmeyin.
+ */
+public readonly string $id
+public readonly string $key
+public readonly string $algorithm
+public readonly ?string $projectId
+public readonly ?string $locationId
+__construct(string $id, string $key, string $algorithm = 'hmac-sha-256', ?string $projectId = NULL, ?string $locationId = NULL)
+
+## final class Kikko\Paysera\Http\MissingMacAuthenticator implements Kikko\Paysera\Http\RequestAuthenticator
+/**
+ * MAC bilgisi verilmeden kurulan modüller ilk istekte açıklayıcı bir hata verir.
+ */
+__construct(string $message)
+authenticate(Psr\Http\Message\RequestInterface $request): Psr\Http\Message\RequestInterface
+
+## interface Kikko\Paysera\Http\NonceGenerator
+generate(): string
+
+## final class Kikko\Paysera\Http\OAuthAuthenticator implements Kikko\Paysera\Http\InvalidatableAuthenticator, Kikko\Paysera\Http\RequestAuthenticator
+__construct(Kikko\Paysera\Http\OAuthTokenProvider $tokens)
+authenticate(Psr\Http\Message\RequestInterface $request): Psr\Http\Message\RequestInterface
+invalidate(): void
+
+## final class Kikko\Paysera\Http\OAuthTokenProvider
+/**
+ * Checkout Modern client_credentials token'ı.
+ *
+ * POST {tokenUrl}
+ * grant_type=client_credentials&client_id=...&client_secret=...
+ */
+__construct(Kikko\Paysera\Http\Transport $transport, string $tokenUrl, string $clientId, string $clientSecret, ?string $scope = NULL, Kikko\Paysera\Http\Clock $clock = \Kikko\Paysera\Http\SystemClock::__set_state(array(
+)))
+getToken(): string
+invalidate(): void
+
+## final class Kikko\Paysera\Http\QueryString
+/**
+ * Sorgu dizisi. Dizi değerleri Checkout Modern'in beklediği tekrarlı anahtar biçiminde yazılır
+ * (`status=paid&status=canceled`). `status[]=paid` Paysera tarafından yok sayılır.
+ */
+static build(array $query): string
+/**
+     * @param array<string, mixed> $query
+     */
+
+## final class Kikko\Paysera\Http\RandomNonceGenerator implements Kikko\Paysera\Http\NonceGenerator
+/**
+ * Paysera'nın izin verdiği yazdırılabilir ASCII alt kümesinden nonce üretir.
+ * Tırnak ve ters eğik çizgi bilinçli olarak dışarıda bırakılır.
+ */
+__construct(int $length = 32)
+generate(): string
+
+## interface Kikko\Paysera\Http\RequestAuthenticator
+authenticate(Psr\Http\Message\RequestInterface $request): Psr\Http\Message\RequestInterface
+
+## final class Kikko\Paysera\Http\SystemClock implements Kikko\Paysera\Http\Clock
+now(): int
+
+## final class Kikko\Paysera\Http\Transport
+/**
+ * PSR-18 taşıyıcı. Kimlik doğrulama her denemede yeniden uygulanır; MAC nonce tek kullanımlıktır.
+ */
+__construct(Psr\Http\Client\ClientInterface $http, Psr\Http\Message\RequestFactoryInterface $requests, Psr\Http\Message\StreamFactoryInterface $streams, Kikko\Paysera\Http\TransportConfig $config = \Kikko\Paysera\Http\TransportConfig::__set_state(array(
+   'timeout' => 30.0,
+   'connectTimeout' => 10.0,
+   'retries' => 2,
+   'retryDelayMs' => 200,
+   'retryUnsafe' => false,
+   'userAgent' => 'kikko-paysera-php/1.0.0',
+   'certPath' => NULL,
+   'certPassphrase' => NULL,
+   'sslKeyPath' => NULL,
+   'sslKeyPassphrase' => NULL,
+)), ?Kikko\Paysera\Http\RequestAuthenticator $authenticator = NULL)
+send(string $method, string $url, array $options = [], ?Kikko\Paysera\Http\RequestAuthenticator $authenticator = NULL): array
+/**
+     * @param array{
+     *     query?: array<string, mixed>,
+     *     json?: array<mixed>|object,
+     *     form?: array<string, mixed>,
+     *     body?: string,
+     *     headers?: array<string, string>,
+     *     accept?: string,
+     *     retry_unsafe?: bool
+     * } $options
+     * @return array<mixed>
+     */
+sendRaw(string $method, string $url, array $options = [], ?Kikko\Paysera\Http\RequestAuthenticator $authenticator = NULL): string
+/**
+     * @param array{
+     *     query?: array<string, mixed>,
+     *     json?: array<mixed>|object,
+     *     form?: array<string, mixed>,
+     *     body?: string,
+     *     headers?: array<string, string>,
+     *     accept?: string,
+     *     retry_unsafe?: bool
+     * } $options
+     */
+
+## final class Kikko\Paysera\Http\TransportConfig
+/**
+ * HTTP zaman aşımı ve yeniden deneme.
+ *
+ * `retries` ilk denemeden sonraki ek deneme sayısıdır.
+ * POST ve PATCH, 429 dışında 5xx için yeniden denenmez; `retryUnsafe` bunu açar.
+ * 429 her metotta yeniden denenir.
+ */
+public readonly float $timeout
+public readonly float $connectTimeout
+public readonly int $retries
+public readonly int $retryDelayMs
+public readonly bool $retryUnsafe
+public readonly string $userAgent
+public readonly ?string $certPath
+public readonly ?string $certPassphrase
+public readonly ?string $sslKeyPath
+public readonly ?string $sslKeyPassphrase
+__construct(float $timeout = 30.0, float $connectTimeout = 10.0, int $retries = 2, int $retryDelayMs = 200, bool $retryUnsafe = false, string $userAgent = 'kikko-paysera-php/1.0.0', ?string $certPath = NULL, ?string $certPassphrase = NULL, ?string $sslKeyPath = NULL, ?string $sslKeyPassphrase = NULL)
+static fromArray(array $http): self
+/**
+     * @param array<string, mixed> $http
+     */
+
+## final class Kikko\Paysera\Laravel\Paysera extends Illuminate\Support\Facades\Facade
+/**
+ * @method static CheckoutClassicClient classic()
+ * @method static CheckoutModernClient modern()
+ * @method static TransferClient transfers()
+ * @method static WalletClient wallet()
+ * @method static RecurringBillingClient recurring()
+ * @method static DeliveryClient delivery()
+ * @method static PosClient pos()
+ * @method static LightSmsClient sms()
+ * @method static OpenBankingClient openBanking()
+ * @method static AccountNotificationParser notifications()
+ *
+ * @see \Kikko\Paysera\PayseraClient
+ */
+
+## final class Kikko\Paysera\Laravel\PayseraServiceProvider extends Illuminate\Support\ServiceProvider
+/**
+ * Laravel otomatik keşif sağlayıcısı.
+ * composer.json extra.laravel.providers kaydı paketi elle eklemeden bağlar.
+ */
+register(): void
+boot(): void
+
+## final class Kikko\Paysera\Notification\AccountNotification
+/**
+ * Doğrulanmış hesap hareketi bildirimi.
+ *
+ * Resmi örneklerde görülen alanlar: type, amount, currency, account, statement_id,
+ * details, created_at, credit, transfer_id. Gelen her anahtar all() içindedir.
+ */
+__construct(array $parameters)
+/**
+     * @param array<string, string> $parameters
+     */
+all(): array
+/**
+     * @return array<string, string>
+     */
+get(string $key): ?string
+statementId(): ?string
+type(): ?string
+amount(): ?string
+currency(): ?string
+account(): ?string
+isCredit(): bool
+
+## final class Kikko\Paysera\Notification\AccountNotificationParser
+/**
+ * Hesap bildirim webhook'u.
+ *
+ * POST alanları: data (base64url, içinde URL-encoded olay) ve sign (base64url RSA-SHA1).
+ * İmza, çözülmemiş data dizisinin üzerindedir.
+ * Açık anahtar: https://www.paysera.com/download/public.key
+ * Yanıt "OK" ile başlamalıdır. İşlemi statement_id ile idempotent yapın.
+ */
+__construct(Kikko\Paysera\Checkout\Classic\PublicKeyProvider $publicKeys)
+parse(array $request): Kikko\Paysera\Notification\AccountNotification
+/**
+     * @param array<string, mixed> $request
+     */
+ok(): string
+
+## final class Kikko\Paysera\OpenBanking\OpenBankingClient extends Kikko\Paysera\Http\ApiClient
+/**
+ * Open Banking, Berlin Group NextGenPSD2 v1.3.
+ *
+ * Taban: https://open-banking-api.paysera.com/xs2a/berlin/1.3/v1
+ * Bu API lisanslı TPP'ler içindir. Her istek kayıtlı bir QWAC sertifikasıyla mTLS ister.
+ * QSealC imzası okunmaz.
+ *
+ * Onay ve ödeme uçları yalnızca sertifika ister.
+ * Hesap verisi ek olarak PSU SCA sonrası alınmış Bearer token ve Consent-ID ister.
+ * Ödeme iptali desteklenmez; cancelPayment() istek göndermez.
+ *
+ * Gürcistan standardı ayrı bir dokümandır. Bu istemcinin taban adresi yapılandırmadan değiştirilebilir;
+ * Gürcistan host'u burada sabitlenmemiştir.
+ */
+__construct(Kikko\Paysera\Http\Transport $transport, string $baseUrl, bool $certificateConfigured, ?string $accessToken = NULL)
+initiatePayment(Kikko\Paysera\OpenBanking\PaymentProduct|string $product, array $payment, array $headers = []): array
+/**
+     * POST /payments/{payment-product}
+     * Gövde Berlin Group ödeme başlatma JSON'udur. Alanlar çağırandan gelir.
+     *
+     * @param array<string, mixed> $payment
+     * @param array<string, string> $headers TPP-Redirect-URI, PSU-IP-Address gibi
+     * @return array<mixed>
+     */
+getPayment(Kikko\Paysera\OpenBanking\PaymentProduct|string $product, string $paymentId, array $headers = []): array
+/**
+     * GET /payments/{payment-product}/{paymentId}
+     *
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+getPaymentStatus(Kikko\Paysera\OpenBanking\PaymentProduct|string $product, string $paymentId, array $headers = []): array
+/**
+     * GET /payments/{payment-product}/{paymentId}/status
+     *
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+listPaymentAuthorisations(Kikko\Paysera\OpenBanking\PaymentProduct|string $product, string $paymentId, array $headers = []): array
+/**
+     * GET /payments/{payment-product}/{paymentId}/authorisations
+     * Yönlendirmeli OAuth'ta yetki ödeme ile birlikte oluşur.
+     * POST .../authorisations (start authorisation) Paysera tarafından desteklenmez ve bu istemcide yoktur.
+     *
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+cancelPayment(string $paymentId): never
+/**
+     * Ödeme iptali Berlin Group Paysera API'sinde desteklenmez.
+     */
+createConsent(array $consent, array $headers = []): array
+/**
+     * POST /consents
+     * access, recurringIndicator, validUntil, frequencyPerDay, combinedServiceIndicator zorunludur.
+     *
+     * @param array<string, mixed> $consent
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+getConsent(string $consentId, array $headers = []): array
+/**
+     * GET /consents/{consentId}
+     *
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+listAccounts(string $consentId, array $query = [], array $headers = []): array
+/**
+     * GET /accounts
+     * QWAC + Bearer + Consent-ID.
+     *
+     * @param array<string, mixed> $query withBalance
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+getAccount(string $accountId, string $consentId, array $headers = []): array
+/**
+     * GET /accounts/{accountId}
+     * Hesap ayrıntısı. accountId, hesap listesindeki resourceId değeridir.
+     *
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+getBalances(string $accountId, string $consentId, array $headers = []): array
+/**
+     * GET /accounts/{accountId}/balances
+     *
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+listTransactions(string $accountId, string $consentId, array $query, array $headers = []): array
+/**
+     * GET /accounts/{accountId}/transactions
+     * bookingStatus zorunludur: booked, pending veya both.
+     * information ve all desteklenmez. entryReferenceFrom, deltaList ve withBalance desteklenmez.
+     * Kart hesabı işlemleri de bu kaynak üzerinden okunur; ayrı bir card-accounts yolu burada sabitlenmemiştir.
+     *
+     * @param array<string, mixed> $query
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+getTransaction(string $accountId, string $transactionId, string $consentId, array $headers = []): array
+/**
+     * GET /accounts/{accountId}/transactions/{transactionId}
+     * İşlem ayrıntısı. Berlin Group kaynak yolu, Paysera'nın "transaction details" tarifiyle aynı öneki kullanır.
+     *
+     * @param array<string, string> $headers
+     * @return array<mixed>
+     */
+
+## final enum Kikko\Paysera\OpenBanking\PaymentProduct implements UnitEnum, BackedEnum
+/**
+ * Berlin Group v1.3 ödeme ürünleri. Paysera'nın yayımladığı küme.
+ */
+cases: SepaCreditTransfers = 'sepa-credit-transfers', InstantSepaCreditTransfers = 'instant-sepa-credit-transfers', Target2Payments = 'target-2-payments', DomesticRonTransfers = 'domestic-ron-transfers'
+public readonly string $name
+public readonly string $value
+static cases(): array
+static from(string|int $value): static
+static tryFrom(string|int $value): ?static
+
+## final class Kikko\Paysera\PayseraClient
+/**
+ * Tüm Paysera modüllerine giriş.
+ *
+ * Modüller ayrı ayrı da kurulabilir. Bu sınıf yapılandırma dizisinden hepsini bağlar.
+ * Eksik kimlik bilgisi kurulumda hata vermez; ilgili metot çağrılınca AuthenticationException fırlatılır.
+ */
+const VERSION = '1.0.0'
+__construct(Kikko\Paysera\Checkout\Classic\CheckoutClassicClient $classicClient, Kikko\Paysera\Checkout\Modern\CheckoutModernClient $modernClient, Kikko\Paysera\Transfer\TransferClient $transferClient, Kikko\Paysera\Wallet\WalletClient $walletClient, Kikko\Paysera\Recurring\RecurringBillingClient $recurringClient, Kikko\Paysera\Delivery\DeliveryClient $deliveryClient, Kikko\Paysera\Pos\PosClient $posClient, Kikko\Paysera\Sms\LightSmsClient $smsClient, Kikko\Paysera\OpenBanking\OpenBankingClient $openBankingClient, Kikko\Paysera\Notification\AccountNotificationParser $notificationParser)
+static fromConfig(array $config): self
+/**
+     * @param array<string, mixed> $config config/paysera.php ile aynı şekil
+     */
+classic(): Kikko\Paysera\Checkout\Classic\CheckoutClassicClient
+modern(): Kikko\Paysera\Checkout\Modern\CheckoutModernClient
+transfers(): Kikko\Paysera\Transfer\TransferClient
+wallet(): Kikko\Paysera\Wallet\WalletClient
+recurring(): Kikko\Paysera\Recurring\RecurringBillingClient
+delivery(): Kikko\Paysera\Delivery\DeliveryClient
+pos(): Kikko\Paysera\Pos\PosClient
+sms(): Kikko\Paysera\Sms\LightSmsClient
+openBanking(): Kikko\Paysera\OpenBanking\OpenBankingClient
+notifications(): Kikko\Paysera\Notification\AccountNotificationParser
+
+## final class Kikko\Paysera\Pos\PosClient extends Kikko\Paysera\Http\ApiClient
+/**
+ * POS API.
+ *
+ * Üretim: https://pos.paysera.com/eapi/v1
+ * Demo: https://pos-demo.paysera.com/eapi/v1
+ * Kimlik: Personal Access Token, Authorization: Bearer.
+ * Token, POS hesabında /user/settings altından üretilir.
+ *
+ * Tutar örnekleri ana birim stringdir ("74.99"). Minor birime çevirmeyin.
+ * Sayfalama: page (>=1) ve pageSize (1–100).
+ */
+listOrders(array $query = []): array
+/**
+     * GET /orders
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+createOrder(array $order): array
+/**
+     * POST /orders
+     * orderPositions en az bir kalem içermelidir.
+     *
+     * @param array<string, mixed> $order
+     * @return array<mixed>
+     */
+getOrder(string $id): array
+/**
+     * GET /orders/{id}
+     *
+     * @return array<mixed>
+     */
+updateOrder(string $id, array $patch): array
+/**
+     * PATCH /orders/{id}
+     *
+     * @param array<string, mixed> $patch
+     * @return array<mixed>
+     */
+cancelOrder(string $id): array
+/**
+     * POST /orders/{id}/cancel
+     * Başarı 204 ve boş gövdedir. İptal geri alınamaz.
+     *
+     * @return array<mixed>
+     */
+listCashRegisters(): array
+/**
+     * GET /cash-registers
+     *
+     * @return array<mixed>
+     */
+listInvoices(array $query = []): array
+/**
+     * GET /invoices
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+
+## final enum Kikko\Paysera\Recurring\PaymentRequestStatus implements UnitEnum, BackedEnum
+cases: New = 'new', Processing = 'processing', Authorized = 'authorized', Captured = 'captured', Canceled = 'canceled', InstantlyRefunded = 'instantly_refunded'
+public readonly string $name
+public readonly string $value
+static cases(): array
+static from(string|int $value): static
+static tryFrom(string|int $value): ?static
+
+## final class Kikko\Paysera\Recurring\RecurringBillingClient extends Kikko\Paysera\Http\ApiClient
+/**
+ * Recurring Billing API.
+ *
+ * Checkout: https://checkout-eu-a.paysera.com/checkout/rest/v1
+ * Bildirim kutusu: https://checkout-eu-a.paysera.com/notification/rest/v1
+ * Kimlik: MAC. Bazı uçlar (public-info, methods, set-missing-email) kimlik istemez.
+ *
+ * Yalnızca üretim vardır. Yalnızca Visa/Mastercard kart formu token üretir.
+ * Apple Pay, Google Pay ve banka ödemesi token vermez.
+ *
+ * price.amount ana birimde ondalık stringdir. "9.99" dokuz euro doksan dokuz senttir.
+ * "999" dokuz yüz doksan dokuz eurodur. JSON sayı reddedilir. Money::fromDecimal kullanmayın.
+ *
+ * Yayımlanmış uç listesinde iptal yolu yoktur. Durum `canceled` bildirimle gelir.
+ */
+__construct(Kikko\Paysera\Http\Transport $transport, string $baseUrl, ?Kikko\Paysera\Http\RequestAuthenticator $authenticator, string $notificationBaseUrl, ?string $businessId = NULL)
+createPaymentRequest(array $request): array
+/**
+     * POST /payment-requests
+     * İlk ödemede token_strategy=required kullanın. Müşteri kart formunda öder.
+     * Sonraki tahsilat yeni bir payment request + authorize ile yapılır.
+     *
+     * @param array<string, mixed> $request
+     * @return array<mixed>
+     */
+getPaymentRequest(string $id): array
+/**
+     * GET /payment-requests/{id}
+     *
+     * @return array<mixed>
+     */
+getPublicInfo(string $id): array
+/**
+     * GET /payment-requests/{id}/public-info
+     * Kimlik doğrulaması gerekmez.
+     *
+     * @return array<mixed>
+     */
+setEmail(string $id, string $email): array
+/**
+     * PUT /payment-requests/{id}/set-email
+     *
+     * @return array<mixed>
+     */
+setMissingEmail(string $id, string $email): array
+/**
+     * PUT /payment-requests/{id}/set-missing-email
+     * Herkese açık uç.
+     *
+     * @return array<mixed>
+     */
+getMethods(string $id): array
+/**
+     * GET /payment-requests/{id}/methods
+     * Herkese açık uç.
+     *
+     * @return array<mixed>
+     */
+authorize(string $id, string $token): array
+/**
+     * PUT /payment-requests/{id}/authorize
+     * Saklanan token ile tahsilat. Başarılı yanıt status=authorized olabilir; para capture edilmiştir.
+     * Reddedilen tahsilat bildirim göndermez. Zaman aşımında aynı payment request tekrar denenir, yenisi açılmaz.
+     *
+     * @return array<mixed>
+     */
+cancelPaymentRequest(string $id): never
+/**
+     * Yayımlanmış Recurring Billing referansında iptal ucu yoktur.
+     * Ağ isteği gönderilmez. Partner yolu için request() kullanın.
+     */
+parseCallback(string $rawBody): Kikko\Paysera\Recurring\RecurringNotification
+listNotifications(array $query = []): array
+/**
+     * GET /notifications
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+getNotification(string $id): array
+/**
+     * GET /notifications/{id}
+     *
+     * @return array<mixed>
+     */
+markNotificationRead(string $id): array
+/**
+     * PUT /notifications/{id}/read
+     *
+     * @return array<mixed>
+     */
+
+## final class Kikko\Paysera\Recurring\RecurringNotification
+/**
+ * Recurring Billing callback_url bildirimi.
+ *
+ * Yayımlanmış referans, callback gövdesini JSON olarak ve token'ı
+ * data.payment_request.issued_token altında tarif eder.
+ * Ayrı bir imza algoritması yayımlanmamıştır; bu sınıf imza iddiasında bulunmaz.
+ * callback_url HTTPS ve herkese açık olmalıdır. Bildirimi idempotent işleyin.
+ */
+public readonly array $payload
+__construct(array $payload)
+/**
+     * @param array<string, mixed> $payload
+     */
+static fromBody(string $rawBody): self
+paymentRequest(): ?array
+/**
+     * @return array<string, mixed>|null
+     */
+issuedToken(): ?string
+status(): ?Kikko\Paysera\Recurring\PaymentRequestStatus
+orderId(): ?string
+
+## final class Kikko\Paysera\Sms\LightSmsClient extends Kikko\Paysera\Http\ApiClient
+/**
+ * LightSMS.
+ *
+ * Taban: https://www.lightsms.com/external/get/
+ * Her istek login, timestamp ve signature ister. Timestamp 10 saniye geçerlidir.
+ * Ayrı sandbox yoktur; deneme mesajları gerçek ücretlendirilir.
+ *
+ * Doğrulanmış betikler: timestamp.php, send.php, status.php, senders.php.
+ * Diğer betikler (bakiye, kara liste, şablon) için call() kullanın; betik adını resmi referanstan alın.
+ */
+__construct(Kikko\Paysera\Http\Transport $transport, string $baseUrl, string $login, string $apiKey)
+getTimestamp(): string
+send(string $phone, string $text, string $sender, ?string $sendingTime = NULL): array
+/**
+     * GET send.php
+     * phone virgülle en fazla 100 numara. sendingTime "YYYY-MM-DD HH:MM:SS".
+     *
+     * @return array<mixed>
+     */
+getStatus(string $smsId): array
+/**
+     * GET status.php
+     *
+     * @return array<mixed>
+     */
+getSenders(): array
+/**
+     * GET senders.php
+     *
+     * @return array<mixed>
+     */
+call(string $script, array $params = []): array
+/**
+     * Belgelenmiş bir betiği imzalar. $script "balance.php" gibi dosya adıdır.
+     * Betik adını uydurmayın; resmi LightSMS referansındaki adı kullanın.
+     *
+     * @param array<string, scalar> $params
+     * @return array<mixed>
+     */
+
+## final class Kikko\Paysera\Sms\LightSmsSigner
+/**
+ * LightSMS imzası.
+ *
+ * 1. signature hariç parametreler ada göre sıralanır.
+ * 2. Yalnızca değerler birleştirilir.
+ * 3. Sona API anahtarı eklenir.
+ * 4. MD5, küçük harf hex.
+ *
+ * API anahtarı istekte gönderilmez.
+ */
+static sign(array $params, string $apiKey): string
+/**
+     * @param array<string, string> $params
+     */
+
+## final class Kikko\Paysera\Support\Assert
+/**
+ * @internal
+ */
+static nonEmptyString(mixed $value, string $field): string
+static currency(mixed $value, string $field = 'currency'): string
+static positiveInt(mixed $value, string $field): int
+static httpUrl(mixed $value, string $field): string
+
+## final class Kikko\Paysera\Support\Json
+/**
+ * JSON kodlama yardımcıları. Unicode ve eğik çizgi kaçışlarını kapatır ki MAC body_hash gönderilen baytlarla aynı olsun.
+ */
+static encode(object|array $value): string
+/**
+     * @param array<mixed>|object $value
+     */
+static decode(string $json): array
+/**
+     * @return array<mixed>
+     */
+
+## final class Kikko\Paysera\Support\Money
+/**
+ * Para birimi ölçeği.
+ *
+ * Checkout Classic (1.6–1.8) ve Checkout Modern tutarları minor birimdedir: 1000 = 10.00 EUR.
+ * Recurring Billing `price.amount` ana birimde ondalık string ister; bu sınıfın minor dönüşümünü orada kullanmayın.
+ */
+static exponent(string $currency): int
+static fromDecimal(string $amount, string $currency): int
+/**
+     * Ana birimdeki tutarı minor birime çevirir. "10.00" EUR -> 1000.
+     * Kayan nokta kullanılmaz.
+     */
+static toDecimal(int $minor, string $currency): string
+/**
+     * Minor birimi ana birim stringine çevirir. 1000 EUR -> "10.00".
+     */
+
+## final class Kikko\Paysera\Support\Uuid
+/**
+ * RFC 4122 sürüm 4 UUID. İade Idempotency-Key ve Open Banking X-Request-ID için.
+ */
+static v4(): string
+
+## final class Kikko\Paysera\Transfer\TransferClient extends Kikko\Paysera\Http\ApiClient
+/**
+ * Transfer API.
+ *
+ * Taban: https://wallet.paysera.com/transfer/rest/v1
+ * Kimlik: MAC veya Paysera'nın kaydettiği SSL istemci sertifikası.
+ * Kimlik bilgileri self-servis değildir; Paysera destek ekibi verir.
+ * Yalnızca üretim vardır, gerçek para hareket eder.
+ *
+ * amount.amount resmi dokümanda string'dir. Bu istemci birim çevirmez;
+ * Create Transfer sayfasındaki örnekle aynı ölçeği gönderin.
+ */
+createTransfer(array $transfer): array
+/**
+     * POST /transfers
+     * Oluşan transfer görünmezdir; register/sign veya auto_process_to_done gerekir.
+     *
+     * @param array<string, mixed> $transfer
+     * @return array<mixed>
+     */
+getTransfer(string $id): array
+/**
+     * GET /transfers/{id}
+     *
+     * @return array<mixed>
+     */
+listTransfers(array $query): array
+/**
+     * GET /transfers
+     * debit_account_number veya credit_account_number zorunludur.
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+registerTransfer(string $id, array $body = []): array
+/**
+     * PUT /transfers/{id}/register
+     *
+     * @param array<string, mixed> $body convert_currency isteğe bağlıdır
+     * @return array<mixed>
+     */
+reserveTransfer(string $id, array $body = []): array
+/**
+     * PUT /transfers/{id}/reserve
+     *
+     * @param array<string, mixed> $body
+     * @return array<mixed>
+     */
+signTransfer(string $id, array $body = []): array
+/**
+     * PUT /transfers/{id}/sign
+     * İmza öncesi yanıttaki vop_check alanını okuyun. Eşleşme zayıfsa ödemeyi yapan kişiye gösterin.
+     *
+     * @param array<string, mixed> $body signature isteğe bağlıdır
+     * @return array<mixed>
+     */
+cancelTransfer(string $id): array
+/**
+     * DELETE /transfers/{id}
+     * Durum rejected olur.
+     *
+     * @return array<mixed>
+     */
+
+## final enum Kikko\Paysera\Transfer\TransferStatus implements UnitEnum, BackedEnum
+/**
+ * Transfer yaşam döngüsü.
+ * new -> registered (PUT .../register) -> signed (PUT .../sign) -> done.
+ * DELETE .../{id} durumu rejected yapar. failed işleme sırasında oluşur.
+ */
+cases: New = 'new', Registered = 'registered', Signed = 'signed', Done = 'done', Rejected = 'rejected', Failed = 'failed'
+public readonly string $name
+public readonly string $value
+static cases(): array
+static from(string|int $value): static
+static tryFrom(string|int $value): ?static
+
+## final class Kikko\Paysera\Wallet\WalletClient extends Kikko\Paysera\Http\ApiClient
+/**
+ * Wallet API.
+ *
+ * Taban: https://wallet.paysera.com/rest/v1
+ * Kimlik: MAC. Birçok okuma ek scope ister (balance, statements).
+ * Ödeme `price` alanı kuruş cinsinden tam sayıdır. `price_decimal` ana birim stringidir.
+ * Hata kodları: invalid_request 400, unauthorized 401, forbidden 403, not_found 404, invalid_state 409.
+ * Ödeme callback'i 200 bekler ve idempotent olmalıdır.
+ */
+getWallet(string $walletId = 'me'): array
+/**
+     * GET /wallet/{walletId}
+     * walletId sayı veya "me" olabilir.
+     *
+     * @return array<mixed>
+     */
+findWallet(array $query): array
+/**
+     * GET /wallet?email=... veya phone, account_number ve dokümandaki diğer tekil aramalar.
+     * Yalnızca bir sorgu parametresi gönderilmelidir.
+     *
+     * @param array<string, scalar> $query
+     * @return array<mixed>
+     */
+listWallets(array $query = []): array
+/**
+     * GET /wallets
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+getBalance(string $walletId, array $query = []): array
+/**
+     * GET /wallet/{walletId}/balance
+     * Scope: balance veya balance_offline.
+     *
+     * @param array<string, mixed> $query convert_to, show_historical_currencies
+     * @return array<mixed>
+     */
+getStatements(string $walletId, array $query = []): array
+/**
+     * GET /wallet/{walletId}/statements
+     * Scope: statements veya recent statements. limit 1–200.
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+getReservationStatements(string $walletId, array $query = []): array
+/**
+     * GET /wallet/{walletId}/reservation-statements
+     *
+     * @param array<string, mixed> $query
+     * @return array<mixed>
+     */
+hasSufficientAmount(string $walletId, int $amountCents, string $currency): array
+/**
+     * GET /wallet/{walletId}/sufficient-amount?amount={kuruş}&currency={kod}
+     * Scope: check_has_sufficient_balance.
+     *
+     * @return array<mixed>
+     */
+updateWallet(string $walletId, array $body): array
+/**
+     * PUT /wallet/{walletId}
+     * Scope: manage_account. Açıklama güncellemesi.
+     *
+     * @param array<string, mixed> $body
+     * @return array<mixed>
+     */
+createPayment(array $payment): array
+/**
+     * POST /payment
+     * price kuruştur. beneficiary verilmezse ödeme istemcinin kendi hesabına gider.
+     * status=new kayıtlar bir ay sonra silinir.
+     *
+     * @param array<string, mixed> $payment
+     * @return array<mixed>
+     */
+createTransaction(array $transaction): array
+/**
+     * POST /transaction
+     *
+     * @param array<string, mixed> $transaction
+     * @return array<mixed>
+     */
+createAllowance(array $allowance): array
+/**
+     * POST /allowance
+     * Kullanıcı etkileşimi olmadan tahsilat yetkisi. Aynı cüzdanda tek aktif allowance olur.
+     *
+     * @param array<string, mixed> $allowance
+     * @return array<mixed>
+     */
+convertCurrency(array $conversion): array
+/**
+     * POST /currency-conversion
+     * Scope: CLIENT_CONVERT_CURRENCY (Paysera) ve CONVERT_CURRENCY (cüzdan sahibi).
+     *
+     * @param array<string, mixed> $conversion
+     * @return array<mixed>
+     */

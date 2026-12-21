@@ -1,0 +1,76 @@
+{
+    "name": "kikko/paysera-php",
+    "description": "Paysera PHP 8.1+ SDK: Checkout Classic, Checkout Modern, Transfers, Wallet, Recurring Billing, Delivery, POS, LightSMS ve Open Banking. Laravel entegrasyonu dahildir.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://github.com/yuce-haydar/paysera-php-sdk",
+    "support": {
+        "issues": "https://github.com/yuce-haydar/paysera-php-sdk/issues",
+        "source": "https://github.com/yuce-haydar/paysera-php-sdk",
+        "docs": "https://github.com/yuce-haydar/paysera-php-sdk/blob/main/docs/30-dakikada-odeme-alma.md"
+    },
+    "keywords": [
+        "paysera",
+        "payments",
+        "checkout",
+        "webtopay",
+        "laravel",
+        "wallet",
+        "open-banking"
+    ],
+    "authors": [
+        {
+            "name": "Kikko"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-simplexml": "*",
+        "guzzlehttp/guzzle": "^7.8",
+        "guzzlehttp/psr7": "^2.6",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.22",
+        "phpstan/phpstan": "^1.12",
+        "phpunit/phpunit": "^10.5"
+    },
+    "suggest": {
+        "illuminate/support": "Laravel servis sağlayıcısı ve Paysera facade otomatik keşfi için (^10 || ^11)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kikko\\Paysera\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kikko\\Paysera\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Kikko\\Paysera\\Laravel\\PayseraServiceProvider"
+            ],
+            "aliases": {
+                "Paysera": "Kikko\\Paysera\\Laravel\\Paysera"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "lint": "find src tests config examples -name '*.php' -print0 | xargs -0 -n1 php -l"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

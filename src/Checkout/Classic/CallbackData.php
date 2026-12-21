@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Classic;
+namespace PayseraSdk\Checkout\Classic;
 
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Support\Money;
 
 /**
  * Doğrulanmış Checkout Classic callback alanları.

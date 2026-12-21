@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\OpenBanking;
+namespace PayseraSdk\OpenBanking;
 
-use Kikko\Paysera\Exception\AuthenticationException;
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Http\ApiClient;
-use Kikko\Paysera\Support\Uuid;
+use PayseraSdk\Exception\AuthenticationException;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Http\ApiClient;
+use PayseraSdk\Support\Uuid;
 
 /**
  * Open Banking, Berlin Group NextGenPSD2 v1.3.
@@ -26,7 +26,7 @@ use Kikko\Paysera\Support\Uuid;
 final class OpenBankingClient extends ApiClient
 {
     public function __construct(
-        \Kikko\Paysera\Http\Transport $transport,
+        \PayseraSdk\Http\Transport $transport,
         string $baseUrl,
         private readonly bool $certificateConfigured,
         private readonly ?string $accessToken = null,

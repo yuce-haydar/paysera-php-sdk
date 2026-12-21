@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Laravel;
+namespace PayseraSdk\Tests\Laravel;
 
-use Kikko\Paysera\Laravel\Paysera;
-use Kikko\Paysera\Laravel\PayseraServiceProvider;
-use Kikko\Paysera\PayseraClient;
+use PayseraSdk\Laravel\Facades\Paysera;
+use PayseraSdk\Laravel\PayseraServiceProvider;
+use PayseraSdk\PayseraClient;
 use Orchestra\Testbench\TestCase;
 
 final class ServiceProviderTest extends TestCase

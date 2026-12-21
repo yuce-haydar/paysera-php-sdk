@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Classic;
+namespace PayseraSdk\Checkout\Classic;
 
-use Kikko\Paysera\Exception\SignatureVerificationException;
+use PayseraSdk\Exception\SignatureVerificationException;
 
 /**
  * Paysera açık anahtarıyla RSA doğrulama. ss2 SHA-1, ss3 ve bazı bildirimler SHA-256 kullanır.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Http;
+namespace PayseraSdk\Http;
 
 /**
  * HTTP zaman aşımı ve yeniden deneme.
@@ -19,7 +19,7 @@ final class TransportConfig
         public readonly int $retries = 2,
         public readonly int $retryDelayMs = 200,
         public readonly bool $retryUnsafe = false,
-        public readonly string $userAgent = 'kikko-paysera-php/1.0.0',
+        public readonly string $userAgent = 'paysera-sdk-php/1.0.0',
         public readonly ?string $certPath = null,
         public readonly ?string $certPassphrase = null,
         public readonly ?string $sslKeyPath = null,
@@ -40,7 +40,7 @@ final class TransportConfig
             retryUnsafe: self::bool($http['retry_unsafe'] ?? false),
             userAgent: is_string($http['user_agent'] ?? null) && $http['user_agent'] !== ''
                 ? $http['user_agent']
-                : 'kikko-paysera-php/1.0.0',
+                : 'paysera-sdk-php/1.0.0',
             certPath: self::nullableString($http['cert_path'] ?? null),
             certPassphrase: self::nullableString($http['cert_passphrase'] ?? null),
             sslKeyPath: self::nullableString($http['ssl_key_path'] ?? null),

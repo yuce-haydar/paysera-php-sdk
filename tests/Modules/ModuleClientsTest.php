@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Modules;
+namespace PayseraSdk\Tests\Modules;
 
-use Kikko\Paysera\Checkout\Classic\Codec;
-use Kikko\Paysera\Checkout\Classic\PublicKeyProvider;
-use Kikko\Paysera\Delivery\DeliveryClient;
-use Kikko\Paysera\Exception\AuthenticationException;
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Http\BearerAuthenticator;
-use Kikko\Paysera\Http\MacAuthenticator;
-use Kikko\Paysera\Http\MacCredentials;
-use Kikko\Paysera\Notification\AccountNotificationParser;
-use Kikko\Paysera\OpenBanking\OpenBankingClient;
-use Kikko\Paysera\OpenBanking\PaymentProduct;
-use Kikko\Paysera\Pos\PosClient;
-use Kikko\Paysera\Recurring\RecurringBillingClient;
-use Kikko\Paysera\Sms\LightSmsClient;
-use Kikko\Paysera\Sms\LightSmsSigner;
-use Kikko\Paysera\Tests\Http\FixedClock;
-use Kikko\Paysera\Tests\Http\FixedNonce;
-use Kikko\Paysera\Tests\Support\MockHttpClient;
-use Kikko\Paysera\Tests\Support\TransportFactory;
-use Kikko\Paysera\Transfer\TransferClient;
-use Kikko\Paysera\Wallet\WalletClient;
+use PayseraSdk\Checkout\Classic\Codec;
+use PayseraSdk\Checkout\Classic\PublicKeyProvider;
+use PayseraSdk\Delivery\DeliveryClient;
+use PayseraSdk\Exception\AuthenticationException;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Http\BearerAuthenticator;
+use PayseraSdk\Http\MacAuthenticator;
+use PayseraSdk\Http\MacCredentials;
+use PayseraSdk\Notification\AccountNotificationParser;
+use PayseraSdk\OpenBanking\OpenBankingClient;
+use PayseraSdk\OpenBanking\PaymentProduct;
+use PayseraSdk\Pos\PosClient;
+use PayseraSdk\Recurring\RecurringBillingClient;
+use PayseraSdk\Sms\LightSmsClient;
+use PayseraSdk\Sms\LightSmsSigner;
+use PayseraSdk\Tests\Http\FixedClock;
+use PayseraSdk\Tests\Http\FixedNonce;
+use PayseraSdk\Tests\Support\MockHttpClient;
+use PayseraSdk\Tests\Support\TransportFactory;
+use PayseraSdk\Transfer\TransferClient;
+use PayseraSdk\Wallet\WalletClient;
 use PHPUnit\Framework\TestCase;
 
 final class ModuleClientsTest extends TestCase

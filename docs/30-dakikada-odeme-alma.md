@@ -1,6 +1,6 @@
 # 30 dakikada Paysera ile ödeme alma
 
-Bu liste, `kikko/paysera-php` paketini boş bir PHP veya Laravel projesine koyup Checkout Classic ile test ödemesi almak içindir. Süre, Paysera proje onayının ve HTTPS adresinizin hazır olmasına bağlıdır. Kod tarafı aşağıdaki sırayla biter.
+Bu liste, `paysera-sdk/paysera-php` paketini boş bir PHP veya Laravel projesine koyup Checkout Classic ile test ödemesi almak içindir. Süre, Paysera proje onayının ve HTTPS adresinizin hazır olmasına bağlıdır. Kod tarafı aşağıdaki sırayla biter.
 
 Kaynak: [https://github.com/yuce-haydar/paysera-php-sdk](https://github.com/yuce-haydar/paysera-php-sdk)
 
@@ -9,15 +9,15 @@ Kopyalanacak dosyalar:
 - Düz PHP: [`examples/plain-php`](../examples/plain-php)
 - Laravel: [`examples/laravel`](../examples/laravel)
 
-Paket Packagist'te değildir. Sürüm satırı `dev-main` olur. `v1.0.0` etiketi basıldıktan sonra `^1.0` yazılabilir. Sürümsüz `composer require kikko/paysera-php`, kararlılık ayarı `stable` iken paket bulamaz.
+Paket Packagist'te değildir. Sürüm satırı `dev-main` olur. `v1.0.0` etiketi basıldıktan sonra `^1.0` yazılabilir. Sürümsüz `composer require paysera-sdk/paysera-php`, kararlılık ayarı `stable` iken paket bulamaz.
 
 ## 1. Composer kurulumu
 
 Proje kökünde:
 
 ```bash
-composer config repositories.kikko-paysera vcs https://github.com/yuce-haydar/paysera-php-sdk
-composer require kikko/paysera-php:dev-main
+composer config repositories.paysera-sdk vcs https://github.com/yuce-haydar/paysera-php-sdk
+composer require paysera-sdk/paysera-php:dev-main
 ```
 
 Aynı iş `composer.json` içinde:
@@ -31,7 +31,7 @@ Aynı iş `composer.json` içinde:
         }
     ],
     "require": {
-        "kikko/paysera-php": "dev-main"
+        "paysera-sdk/paysera-php": "dev-main"
     }
 }
 ```
@@ -46,7 +46,7 @@ Yerel kopya ile denemek için:
         { "type": "path", "url": "../paysera-php-sdk", "options": { "symlink": true } }
     ],
     "require": {
-        "kikko/paysera-php": "*"
+        "paysera-sdk/paysera-php": "*"
     }
 }
 ```
@@ -83,7 +83,7 @@ php artisan config:clear
 
 Otomatik keşif açıksa sağlayıcı kendiliğinden bağlanır:
 
-- `Kikko\Paysera\Laravel\PayseraServiceProvider`
+- `PayseraSdk\Laravel\PayseraServiceProvider`
 - Facade: `Paysera`
 
 Dosyalar:

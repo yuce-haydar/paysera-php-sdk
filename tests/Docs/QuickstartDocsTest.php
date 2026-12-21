@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Docs;
+namespace PayseraSdk\Tests\Docs;
 
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -32,7 +32,7 @@ final class QuickstartDocsTest extends TestCase
 
         $composer = file_get_contents($root . '/composer.json');
         self::assertIsString($composer);
-        self::assertStringContainsString('"name": "kikko/paysera-php"', $composer);
+        self::assertStringContainsString('"name": "paysera-sdk/paysera-php"', $composer);
         self::assertStringContainsString('"homepage": "https://github.com/yuce-haydar/paysera-php-sdk"', $composer);
     }
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Bu dosya `kikko/paysera-php` üzerinde çalışan bir kod aracısı içindir. İnsan dokümanı `README.md` ve `docs/` altındadır. Tam imza listesi `llms-full.txt` içindedir.
+Bu dosya `paysera-sdk/paysera-php` üzerinde çalışan bir kod aracısı içindir. İnsan dokümanı `README.md` ve `docs/` altındadır. Tam imza listesi `llms-full.txt` içindedir.
 
 ## Değişmez kurallar
 
@@ -17,8 +17,8 @@ Bu dosya `kikko/paysera-php` üzerinde çalışan bir kod aracısı içindir. İ
 
 ## Paket
 
-- PHP `>= 8.1`, `declare(strict_types=1);`, PSR-4 `Kikko\Paysera\` → `src/`
-- Giriş: `PayseraClient::fromConfig()` ve `Kikko\Paysera\Laravel\Paysera`
+- PHP `>= 8.1`, `declare(strict_types=1);`, PSR-4 `PayseraSdk\` → `src/`
+- Giriş: `PayseraClient::fromConfig()` ve `PayseraSdk\Laravel\Facades\Paysera`
 - HTTP: `Transport` (PSR-18). Yeniden deneme sayısı, ilk denemeden sonraki ek denemelerdir.
 - POST/PATCH yalnızca 429'da yinelenir. `retry_unsafe` bunu genişletir.
 - 401 → `AuthenticationException`. Diğer 4xx/5xx → `ApiException`.
@@ -28,7 +28,7 @@ Bu dosya `kikko/paysera-php` üzerinde çalışan bir kod aracısı içindir. İ
 ## Depo ve 30 dakikalık entegrasyon
 
 Kaynak: https://github.com/yuce-haydar/paysera-php-sdk
-Paket: `kikko/paysera-php`. Kurulum VCS + `composer require kikko/paysera-php:dev-main`.
+Paket: `paysera-sdk/paysera-php`. Kurulum VCS + `composer require paysera-sdk/paysera-php:dev-main`.
 
 İnsan listesi: `docs/30-dakikada-odeme-alma.md`
 

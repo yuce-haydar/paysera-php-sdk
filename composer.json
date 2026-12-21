@@ -1,5 +1,5 @@
 {
-    "name": "kikko/paysera-php",
+    "name": "paysera-sdk/paysera-php",
     "description": "Paysera PHP 8.1+ SDK: Checkout Classic, Checkout Modern, Transfers, Wallet, Recurring Billing, Delivery, POS, LightSMS ve Open Banking. Laravel entegrasyonu dahildir.",
     "type": "library",
     "license": "MIT",
@@ -20,7 +20,7 @@
     ],
     "authors": [
         {
-            "name": "Kikko"
+            "name": "Haydar Ali Yuce"
         }
     ],
     "require": {
@@ -45,21 +45,21 @@
     },
     "autoload": {
         "psr-4": {
-            "Kikko\\Paysera\\": "src/"
+            "PayseraSdk\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Kikko\\Paysera\\Tests\\": "tests/"
+            "PayseraSdk\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Kikko\\Paysera\\Laravel\\PayseraServiceProvider"
+                "PayseraSdk\\Laravel\\PayseraServiceProvider"
             ],
             "aliases": {
-                "Paysera": "Kikko\\Paysera\\Laravel\\Paysera"
+                "Paysera": "PayseraSdk\\Laravel\\Facades\\Paysera"
             }
         }
     },

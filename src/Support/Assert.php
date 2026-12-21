@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Support;
+namespace PayseraSdk\Support;
 
-use Kikko\Paysera\Exception\ValidationException;
+use PayseraSdk\Exception\ValidationException;
 
 /**
  * @internal

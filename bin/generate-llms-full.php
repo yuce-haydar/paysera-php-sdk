@@ -18,10 +18,10 @@ fwrite(STDOUT, $out . PHP_EOL);
 function recipes(): string
 {
     return <<<'TXT'
-# kikko/paysera-php — llms-full.txt
+# paysera-sdk/paysera-php — llms-full.txt
 
-Ad alanı: Kikko\Paysera
-Sürüm sabiti: Kikko\Paysera\PayseraClient::VERSION = 1.0.0
+Ad alanı: PayseraSdk
+Sürüm sabiti: PayseraSdk\PayseraClient::VERSION = 1.0.0
 PHP: >= 8.1, declare(strict_types=1), PSR-4 src/
 Bağımlılık: guzzlehttp/guzzle ^7.8, psr/http-client, psr/http-factory, psr/http-message
 İsteğe bağlı: illuminate/support ^11 || ^12 (Laravel otomatik keşif). Testbench ^9 || ^10. PHP 8.1 işinde Testbench kurulmaz.
@@ -36,14 +36,14 @@ Belgede olmayan yol eklenmez. request() ve requestRaw() resmi yolu çağırmak i
 Depo: https://github.com/yuce-haydar/paysera-php-sdk
 
 ```bash
-composer config repositories.kikko-paysera vcs https://github.com/yuce-haydar/paysera-php-sdk
-composer require kikko/paysera-php:dev-main
+composer config repositories.paysera-sdk vcs https://github.com/yuce-haydar/paysera-php-sdk
+composer require paysera-sdk/paysera-php:dev-main
 ```
 
 Path:
 
 ```json
-{"repositories":[{"type":"path","url":"../paysera-php-sdk","options":{"symlink":true}}],"require":{"kikko/paysera-php":"*"}}
+{"repositories":[{"type":"path","url":"../paysera-php-sdk","options":{"symlink":true}}],"require":{"paysera-sdk/paysera-php":"*"}}
 ```
 
 ## Reçete: 30 dakikada ödeme
@@ -67,8 +67,8 @@ Modern webhook ham gövdedir. Laravel headers->all() listelerini WebhookVerifier
 Modern ödeme linki: modern()->startCheckout(...). Adres payment_link.payment_URL. Tekrar ikinci sipariş açar.
 
 Laravel extra.laravel:
-- providers: Kikko\Paysera\Laravel\PayseraServiceProvider
-- aliases.Paysera: Kikko\Paysera\Laravel\Paysera
+- providers: PayseraSdk\Laravel\PayseraServiceProvider
+- aliases.Paysera: PayseraSdk\Laravel\Facades\Paysera
 - php artisan vendor:publish --tag=paysera-config
 
 ## Yapılandırma şekli
@@ -92,7 +92,7 @@ Eksik kimlik kurulumda hata vermez. İlk çağrı AuthenticationException fırla
 ## Tutar sözleşmesi
 
 ```php
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Support\Money;
 
 Money::fromDecimal('10.00', 'EUR'); // 1000
 Money::fromDecimal('1000', 'JPY');  // 1000, üs 0
@@ -111,9 +111,9 @@ Money::exponent('KWD');             // 3
 ## Reçete: düz PHP giriş
 
 ```php
-use Kikko\Paysera\PayseraClient;
+use PayseraSdk\PayseraClient;
 
-$config = require 'vendor/kikko/paysera-php/config/paysera.php';
+$config = require 'vendor/paysera-sdk/paysera-php/config/paysera.php';
 $paysera = PayseraClient::fromConfig($config);
 ```
 
@@ -146,8 +146,8 @@ sign = md5(data + sign_password).
 ## Reçete: Checkout Classic callback
 
 ```php
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\Exception\SignatureVerificationException;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Exception\SignatureVerificationException;
 
 try {
     $callback = $paysera->classic()->parseCallback($_GET);
@@ -190,7 +190,7 @@ Token: POST {token_url} form grant_type=client_credentials, client_id, client_se
 Ayrı sandbox yok. Sipariş oluşturmada idempotency key yok. Tekrar ikinci sipariş açar.
 
 ```php
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Support\Money;
 
 $checkout = $paysera->modern()->startCheckout(
     [
@@ -396,7 +396,7 @@ Anahtar istekte gitmez. Timestamp 10 saniye. Sandbox yok.
 Doğrulanmış vektör: md5("YourLoginjson1732809600your_api_key_here") = 969d5f5cfe9120c85bc1b3a358b448f9
 
 ```php
-use Kikko\Paysera\Sms\LightSmsSigner;
+use PayseraSdk\Sms\LightSmsSigner;
 
 LightSmsSigner::sign(['login' => 'YourLogin', 'return' => 'json', 'timestamp' => '1732809600'], 'your_api_key_here');
 $paysera->sms()->send('37060000000', 'Merhaba', 'MAGAZA');
@@ -420,7 +420,7 @@ PaymentProduct:
 - domestic-ron-transfers
 
 ```php
-use Kikko\Paysera\OpenBanking\PaymentProduct;
+use PayseraSdk\OpenBanking\PaymentProduct;
 
 $paysera->openBanking()->initiatePayment(PaymentProduct::SepaCreditTransfers, $body, [
     'TPP-Redirect-URI' => 'https://tpp.test/ok',
@@ -466,8 +466,8 @@ echo $paysera->notifications()->ok();
 ## Reçete: Laravel
 
 ```php
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\Laravel\Paysera;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Laravel\Facades\Paysera;
 
 $signed = Paysera::classic()->builder()
     ->orderId((string) $order->getKey())
@@ -494,17 +494,17 @@ return response(CallbackResponse::ok(), 200, ['Content-Type' => 'text/plain']);
 $event = Paysera::modern()->parseWebhook($request->getContent(), $request->headers->all());
 ```
 
-Kapsayıcı: Kikko\Paysera\PayseraClient ve paysera aynı singleton.
+Kapsayıcı: PayseraSdk\PayseraClient ve paysera aynı singleton.
 İşi serileştirmeyin. Facade'i handle() içinde çağırın.
 
 ## Reçete: hatalar
 
 ```php
-use Kikko\Paysera\Exception\ApiException;
-use Kikko\Paysera\Exception\AuthenticationException;
-use Kikko\Paysera\Exception\PayseraException;
-use Kikko\Paysera\Exception\SignatureVerificationException;
-use Kikko\Paysera\Exception\ValidationException;
+use PayseraSdk\Exception\ApiException;
+use PayseraSdk\Exception\AuthenticationException;
+use PayseraSdk\Exception\PayseraException;
+use PayseraSdk\Exception\SignatureVerificationException;
+use PayseraSdk\Exception\ValidationException;
 
 try {
     $paysera->modern()->getOrder($id);

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Classic;
+namespace PayseraSdk\Checkout\Classic;
 
-use Kikko\Paysera\Exception\PayseraException;
-use Kikko\Paysera\Exception\SignatureVerificationException;
-use Kikko\Paysera\Http\Transport;
+use PayseraSdk\Exception\PayseraException;
+use PayseraSdk\Exception\SignatureVerificationException;
+use PayseraSdk\Http\Transport;
 
 /**
  * https://www.paysera.com/download/public.key indirir ve isteğe bağlı dosyaya önbellekler.

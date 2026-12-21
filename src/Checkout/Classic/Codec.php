@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Classic;
+namespace PayseraSdk\Checkout\Classic;
 
-use Kikko\Paysera\Exception\SignatureVerificationException;
+use PayseraSdk\Exception\SignatureVerificationException;
 
 /**
  * Checkout Classic base64url ve proje parolasıyla AES-256-GCM.

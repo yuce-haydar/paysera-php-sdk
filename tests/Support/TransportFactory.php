@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Support;
+namespace PayseraSdk\Tests\Support;
 
 use GuzzleHttp\Psr7\HttpFactory;
-use Kikko\Paysera\Http\RequestAuthenticator;
-use Kikko\Paysera\Http\Transport;
-use Kikko\Paysera\Http\TransportConfig;
+use PayseraSdk\Http\RequestAuthenticator;
+use PayseraSdk\Http\Transport;
+use PayseraSdk\Http\TransportConfig;
 
 final class TransportFactory
 {

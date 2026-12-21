@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Classic;
+namespace PayseraSdk\Checkout\Classic;
 
-use Kikko\Paysera\Exception\SignatureVerificationException;
-use Kikko\Paysera\Exception\ValidationException;
+use PayseraSdk\Exception\SignatureVerificationException;
+use PayseraSdk\Exception\ValidationException;
 
 /**
  * Callback `data`, `ss1`, `ss2` ve 1.9 `ss3` alanlarını doğrular.

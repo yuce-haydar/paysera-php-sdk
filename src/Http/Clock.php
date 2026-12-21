@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Http;
+namespace PayseraSdk\Http;
 
 /**
  * MAC zaman damgası için saat. Testlerde sabitlenir.

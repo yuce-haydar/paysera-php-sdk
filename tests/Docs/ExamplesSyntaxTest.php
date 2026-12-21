@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Docs;
+namespace PayseraSdk\Tests\Docs;
 
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;

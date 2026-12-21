@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Http;
+namespace PayseraSdk\Tests\Http;
 
 use GuzzleHttp\Psr7\HttpFactory;
-use Kikko\Paysera\Http\MacAuthenticator;
-use Kikko\Paysera\Http\MacCredentials;
+use PayseraSdk\Http\MacAuthenticator;
+use PayseraSdk\Http\MacCredentials;
 use PHPUnit\Framework\TestCase;
 
 final class MacAuthenticatorTest extends TestCase

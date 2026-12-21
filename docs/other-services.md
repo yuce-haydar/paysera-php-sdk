@@ -90,7 +90,7 @@ PIS ürünleri (`PaymentProduct`):
 - `domestic-ron-transfers`
 
 ```php
-use Kikko\Paysera\OpenBanking\PaymentProduct;
+use PayseraSdk\OpenBanking\PaymentProduct;
 
 $payment = $paysera->openBanking()->initiatePayment(
     PaymentProduct::SepaCreditTransfers,
@@ -135,7 +135,7 @@ Tutarlar Berlin Group gövdesinde olduğu gibi gider.
 Paysera hesap hareketini `data` ve `sign` ile POST eder. İmza, ham `data` üzerinde RSA-SHA1'tir. Açık anahtar Classic ile aynıdır: `https://www.paysera.com/download/public.key`.
 
 ```php
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
 
 $notice = $paysera->notifications()->parse($_POST);
 if ($notice->statementId() !== null && $this->store->remember($notice->statementId())) {
@@ -147,4 +147,4 @@ echo $paysera->notifications()->ok(); // "OK"
 `CallbackResponse::startsWithOk($body)` yanıtın `OK` ile başladığını kontrol eder. Aynı `statement_id` ikinci kez işlenmez. Bunu siz tutarsınız. Ayrıştırıcı depo tutmaz.
 ---
 
-Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`kikko/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).
+Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`paysera-sdk/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).

@@ -2,8 +2,8 @@
 
 Paket `extra.laravel` ile keşfedilir. Laravel 11 ve 12 `illuminate/support` sağlar. Çekirdek Illuminate'a bağlı değildir. Sağlayıcı yalnızca uygulama onu yüklediğinde çalışır. Laravel 10 güvenlik duyuruları Composer'ın test paketini kurmasını kestiği için test bağımlılığı değildir.
 
-- Sağlayıcı: `Kikko\Paysera\Laravel\PayseraServiceProvider`
-- Facade: `Kikko\Paysera\Laravel\Paysera` (`Paysera`)
+- Sağlayıcı: `PayseraSdk\Laravel\PayseraServiceProvider`
+- Facade: `PayseraSdk\Laravel\Facades\Paysera` (`Paysera`)
 
 Otomatik keşif kapalıysa `config/app.php` içine sağlayıcıyı ve takma adı siz eklersiniz.
 
@@ -37,17 +37,17 @@ Kurulum ve ilk ödeme: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md). K
 
 Kapsayıcıda tekil örnek:
 
-- `Kikko\Paysera\PayseraClient::class`
+- `PayseraSdk\PayseraClient::class`
 - `paysera`
 
 ```php
-public function __construct(private \Kikko\Paysera\PayseraClient $paysera) {}
+public function __construct(private \PayseraSdk\PayseraClient $paysera) {}
 ```
 
 Facade aynı örneği verir:
 
 ```php
-use Kikko\Paysera\Laravel\Paysera;
+use PayseraSdk\Laravel\Facades\Paysera;
 
 Paysera::classic();
 Paysera::modern();
@@ -83,8 +83,8 @@ public function redirect(Order $order)
 ## Callback
 
 ```php
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\Exception\PayseraException;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Exception\PayseraException;
 
 public function callback(Request $request)
 {

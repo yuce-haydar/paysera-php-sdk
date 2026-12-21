@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Docs;
+namespace PayseraSdk\Tests\Docs;
 
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -16,7 +16,7 @@ final class LlmsCoverageTest extends TestCase
         $root = dirname(__DIR__, 2);
         $doc = file_get_contents($root . '/llms-full.txt');
         self::assertIsString($doc);
-        self::assertStringContainsString('Kikko\\Paysera\\PayseraClient', $doc);
+        self::assertStringContainsString('PayseraSdk\\PayseraClient', $doc);
 
         $found = 0;
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/src'));

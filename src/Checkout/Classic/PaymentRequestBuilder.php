@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Classic;
+namespace PayseraSdk\Checkout\Classic;
 
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Support\Assert;
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Support\Assert;
+use PayseraSdk\Support\Money;
 
 /**
  * Checkout Classic ödeme isteği.

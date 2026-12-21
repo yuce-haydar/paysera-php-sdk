@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Support;
+namespace PayseraSdk\Support;
 
 /**
  * RFC 4122 sürüm 4 UUID. İade Idempotency-Key ve Open Banking X-Request-ID için.

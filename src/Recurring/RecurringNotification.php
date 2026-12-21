@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Recurring;
+namespace PayseraSdk\Recurring;
 
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Support\Json;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Support\Json;
 
 /**
  * Recurring Billing callback_url bildirimi.

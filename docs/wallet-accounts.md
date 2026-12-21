@@ -64,4 +64,4 @@ HTTP 401 `AuthenticationException` olur. HTTP 403 `ApiException` olarak kalır.
 Hesap bildirimi (ekstre callback'i) ayrı bir ayrıştırıcıdadır: [other-services.md](other-services.md).
 ---
 
-Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`kikko/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).
+Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`paysera-sdk/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).

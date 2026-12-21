@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Classic;
+namespace PayseraSdk\Checkout\Classic;
 
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Http\Transport;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Http\Transport;
 
 /**
  * Checkout Classic (WebToPay).

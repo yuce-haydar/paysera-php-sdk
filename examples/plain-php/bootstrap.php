@@ -88,8 +88,8 @@ function paysera_example_autoload(): void
     }
 
     fwrite(STDERR, "Composer autoload bulunamadı. Proje kökünde şu komutları çalıştırın:\n");
-    fwrite(STDERR, "composer config repositories.kikko-paysera vcs https://github.com/yuce-haydar/paysera-php-sdk\n");
-    fwrite(STDERR, "composer require kikko/paysera-php:dev-main\n");
+    fwrite(STDERR, "composer config repositories.paysera-sdk vcs https://github.com/yuce-haydar/paysera-php-sdk\n");
+    fwrite(STDERR, "composer require paysera-sdk/paysera-php:dev-main\n");
     exit(1);
 }
 
@@ -97,7 +97,7 @@ function paysera_config_path(): string
 {
     $candidates = [
         dirname(__DIR__, 2) . '/config/paysera.php',
-        dirname(__DIR__, 2) . '/vendor/kikko/paysera-php/config/paysera.php',
+        dirname(__DIR__, 2) . '/vendor/paysera-sdk/paysera-php/config/paysera.php',
     ];
     foreach ($candidates as $path) {
         if (is_file($path)) {
@@ -108,10 +108,10 @@ function paysera_config_path(): string
     throw new RuntimeException('config/paysera.php bulunamadı.');
 }
 
-function paysera_example_client(): Kikko\Paysera\PayseraClient
+function paysera_example_client(): PayseraSdk\PayseraClient
 {
     static $client = null;
-    if ($client instanceof Kikko\Paysera\PayseraClient) {
+    if ($client instanceof PayseraSdk\PayseraClient) {
         return $client;
     }
     /** @var mixed $config */
@@ -120,7 +120,7 @@ function paysera_example_client(): Kikko\Paysera\PayseraClient
         throw new RuntimeException('config/paysera.php dizi döndürmedi.');
     }
     /** @var array<string, mixed> $config */
-    $client = Kikko\Paysera\PayseraClient::fromConfig($config);
+    $client = PayseraSdk\PayseraClient::fromConfig($config);
 
     return $client;
 }
@@ -280,7 +280,7 @@ function paysera_plain(int $status, string $body, int $exitCode): never
 
 function paysera_ok(): never
 {
-    paysera_plain(200, Kikko\Paysera\Checkout\Classic\CallbackResponse::ok(), 0);
+    paysera_plain(200, PayseraSdk\Checkout\Classic\CallbackResponse::ok(), 0);
 }
 
 function paysera_fail(int $status, string $message): never

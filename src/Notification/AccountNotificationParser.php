@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Notification;
+namespace PayseraSdk\Notification;
 
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\Checkout\Classic\Codec;
-use Kikko\Paysera\Checkout\Classic\PublicKeyProvider;
-use Kikko\Paysera\Checkout\Classic\Rsa;
-use Kikko\Paysera\Exception\SignatureVerificationException;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Checkout\Classic\Codec;
+use PayseraSdk\Checkout\Classic\PublicKeyProvider;
+use PayseraSdk\Checkout\Classic\Rsa;
+use PayseraSdk\Exception\SignatureVerificationException;
 
 /**
  * Hesap bildirim webhook'u.

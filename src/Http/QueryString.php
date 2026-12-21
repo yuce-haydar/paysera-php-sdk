@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Http;
+namespace PayseraSdk\Http;
 
 /**
  * Sorgu dizisi. Dizi değerleri Checkout Modern'in beklediği tekrarlı anahtar biçiminde yazılır

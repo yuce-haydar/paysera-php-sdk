@@ -8,11 +8,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\Checkout\Classic\PaymentStatus;
-use Kikko\Paysera\Exception\PayseraException;
-use Kikko\Paysera\Laravel\Paysera;
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Checkout\Classic\PaymentStatus;
+use PayseraSdk\Exception\PayseraException;
+use PayseraSdk\Laravel\Facades\Paysera;
+use PayseraSdk\Support\Money;
 
 /**
  * Kopyalayın: app/Http/Controllers/PayseraPaymentController.php

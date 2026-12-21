@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Notification;
+namespace PayseraSdk\Notification;
 
 /**
  * Doğrulanmış hesap hareketi bildirimi.

@@ -15,7 +15,7 @@ Tutarlar minor birimdir. Sipariş oluşturmada idempotency anahtarı yoktur. Ayn
 ## Sipariş ve ödeme bağlantısı
 
 ```php
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Support\Money;
 
 $checkout = $paysera->modern()->startCheckout(
     [
@@ -109,4 +109,4 @@ Doğrulama başarılıysa bilinmeyen olay da `WebhookEvent` olur. `isKnown()` fa
 Ödeme denemesi webhook durumları: `pending_settlement`, `settled`, `failed`, `rejected`, `cancelled`, `expired`, `refunded`, `chargeback`. `PaymentAttemptStatus::isWebhookStatus()` bu kümeyi söyler.
 ---
 
-Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`kikko/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).
+Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`paysera-sdk/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).

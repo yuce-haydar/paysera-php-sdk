@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Classic;
+namespace PayseraSdk\Checkout\Classic;
 
 /**
  * Classic callback ve hesap bildirimi başarı gövdesi. Düz metin "OK" olmalı veya "OK" ile başlamalıdır.

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Http;
+namespace PayseraSdk\Http;
 
-use Kikko\Paysera\Exception\AuthenticationException;
+use PayseraSdk\Exception\AuthenticationException;
 
 /**
  * Checkout Modern client_credentials token'ı.

@@ -124,6 +124,6 @@ return [
         'retries' => 2,
         'retry_delay_ms' => 200,
         'retry_unsafe' => false,
-        'user_agent' => 'kikko-paysera-php/1.0.0',
+        'user_agent' => 'paysera-sdk-php/1.0.0',
     ],
 ];

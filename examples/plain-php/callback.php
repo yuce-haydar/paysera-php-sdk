@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Kikko\Paysera\Checkout\Classic\PaymentStatus;
-use Kikko\Paysera\Exception\PayseraException;
+use PayseraSdk\Checkout\Classic\PaymentStatus;
+use PayseraSdk\Exception\PayseraException;
 
 try {
     $query = [];

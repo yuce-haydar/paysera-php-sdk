@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Sms;
+namespace PayseraSdk\Sms;
 
-use Kikko\Paysera\Exception\ApiException;
-use Kikko\Paysera\Exception\AuthenticationException;
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Http\ApiClient;
+use PayseraSdk\Exception\ApiException;
+use PayseraSdk\Exception\AuthenticationException;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Http\ApiClient;
 
 /**
  * LightSMS.
@@ -22,7 +22,7 @@ use Kikko\Paysera\Http\ApiClient;
 final class LightSmsClient extends ApiClient
 {
     public function __construct(
-        \Kikko\Paysera\Http\Transport $transport,
+        \PayseraSdk\Http\Transport $transport,
         string $baseUrl,
         private readonly string $login,
         private readonly string $apiKey,

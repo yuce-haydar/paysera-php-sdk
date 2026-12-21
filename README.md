@@ -1,8 +1,8 @@
-# kikko/paysera-php
+# paysera-sdk/paysera-php
 
 Paysera için PHP 8.1+ Composer kütüphanesi. Çekirdek herhangi bir çerçeveye bağlı değildir. Laravel 11 ve 12 için servis sağlayıcı, `Paysera` facade ve yayımlanabilir `config/paysera.php` hazırdır.
 
-Sürüm: `1.0.0`. Ad alanı: `Kikko\Paysera`. Lisans: MIT. Depo: [github.com/yuce-haydar/paysera-php-sdk](https://github.com/yuce-haydar/paysera-php-sdk).
+Sürüm: `1.0.0`. Ad alanı: `PayseraSdk`. Lisans: MIT. Depo: [github.com/yuce-haydar/paysera-php-sdk](https://github.com/yuce-haydar/paysera-php-sdk).
 
 Resmi başvuru: [developers.paysera.com](https://developers.paysera.com/). Bu kütüphane belgede olmayan yolu uydurmaz. Yayımlanmamış işlemler ya `request()` kaçış kapağına bırakılır ya da ağı hiç çağırmaz.
 
@@ -10,11 +10,11 @@ Resmi başvuru: [developers.paysera.com](https://developers.paysera.com/). Bu k�
 
 Ayrıntı, tünel notu ve hata tablosu: [docs/30-dakikada-odeme-alma.md](docs/30-dakikada-odeme-alma.md). Kopyalanacak kod: [`examples/plain-php`](examples/plain-php), [`examples/laravel`](examples/laravel).
 
-1. **Composer kurulumu.** Paket Packagist'te değildir. VCS deposunu ekleyip `kikko/paysera-php` isteyin. Kararlı etiket olmadığı için kısıt `dev-main` olur:
+1. **Composer kurulumu.** Paket Packagist'te değildir. VCS deposunu ekleyip `paysera-sdk/paysera-php` isteyin. Kararlı etiket olmadığı için kısıt `dev-main` olur:
 
    ```bash
-   composer config repositories.kikko-paysera vcs https://github.com/yuce-haydar/paysera-php-sdk
-   composer require kikko/paysera-php:dev-main
+   composer config repositories.paysera-sdk vcs https://github.com/yuce-haydar/paysera-php-sdk
+   composer require paysera-sdk/paysera-php:dev-main
    ```
 
 2. **`.env` ve Laravel `vendor:publish`.** `PAYSERA_PROJECT_ID`, `PAYSERA_SIGN_PASSWORD`, `PAYSERA_TEST_MODE=true`, `APP_URL` (HTTPS, sonda `/` yok). Laravel'de `php artisan vendor:publish --tag=paysera-config` ve `examples/laravel/.env.example` satırlarını uygulamanın `.env` dosyasına ekleyin. Ardından `php artisan config:clear`.
@@ -55,8 +55,8 @@ Ayrıntı: [`docs/`](docs/). İlk ödeme: [docs/30-dakikada-odeme-alma.md](docs/
 Paket Packagist'te değildir. Composer'a depoyu siz eklersiniz. Kaynak ve sorunlar: [https://github.com/yuce-haydar/paysera-php-sdk](https://github.com/yuce-haydar/paysera-php-sdk).
 
 ```bash
-composer config repositories.kikko-paysera vcs https://github.com/yuce-haydar/paysera-php-sdk
-composer require kikko/paysera-php:dev-main
+composer config repositories.paysera-sdk vcs https://github.com/yuce-haydar/paysera-php-sdk
+composer require paysera-sdk/paysera-php:dev-main
 ```
 
 `v1.0.0` etiketi basıldıktan sonra kısıt `^1.0` olabilir. O güne kadar `dev-main` kullanın.
@@ -69,15 +69,15 @@ Yerel path:
         { "type": "path", "url": "../paysera-php-sdk", "options": { "symlink": true } }
     ],
     "require": {
-        "kikko/paysera-php": "*"
+        "paysera-sdk/paysera-php": "*"
     }
 }
 ```
 
 Laravel paketi `illuminate/support` ister. `composer.json` içinde `suggest` olarak durur; uygulamanızda zaten vardır. Otomatik keşif `extra.laravel` kaydındadır:
 
-- sağlayıcı: `Kikko\Paysera\Laravel\PayseraServiceProvider`
-- takma ad: `Paysera` → `Kikko\Paysera\Laravel\Paysera`
+- sağlayıcı: `PayseraSdk\Laravel\PayseraServiceProvider`
+- takma ad: `Paysera` → `PayseraSdk\Laravel\Facades\Paysera`
 
 ## Yapılandırma
 
@@ -101,10 +101,10 @@ Eksik kimlik `PayseraClient` kurulumunda hata vermez. İlk ilgili çağrı `Auth
 
 declare(strict_types=1);
 
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\PayseraClient;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\PayseraClient;
 
-$config = require 'vendor/kikko/paysera-php/config/paysera.php';
+$config = require 'vendor/paysera-sdk/paysera-php/config/paysera.php';
 $paysera = PayseraClient::fromConfig($config);
 
 $signed = $paysera->classic()->paymentRequest([
@@ -137,8 +137,8 @@ php artisan vendor:publish --tag=paysera-config
 ```
 
 ```php
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\Laravel\Paysera;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Laravel\Facades\Paysera;
 
 $signed = Paysera::classic()->builder()
     ->orderId($order->id)
@@ -153,7 +153,7 @@ $signed = Paysera::classic()->builder()
 return response($signed->toHtml());
 ```
 
-Kapsayıcıda `Kikko\Paysera\PayseraClient` ve `paysera` aynı tekil örnektir. Ayrıntı: [docs/laravel.md](docs/laravel.md).
+Kapsayıcıda `PayseraSdk\PayseraClient` ve `paysera` aynı tekil örnektir. Ayrıntı: [docs/laravel.md](docs/laravel.md).
 
 ## Tutar ölçeği
 
@@ -177,7 +177,7 @@ Kapsayıcıda `Kikko\Paysera\PayseraClient` ve `paysera` aynı tekil örnektir. 
 
 ## Hatalar
 
-Hepsi `Kikko\Paysera\Exception\PayseraException` altındadır.
+Hepsi `PayseraSdk\Exception\PayseraException` altındadır.
 
 | Sınıf | Ne zaman |
 | --- | --- |

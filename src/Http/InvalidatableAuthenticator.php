@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Http;
+namespace PayseraSdk\Http;
 
 /**
  * Önbellekteki Bearer token'ı düşürmek için. HTTP 401 sonrası bir kez yeniden denenir.

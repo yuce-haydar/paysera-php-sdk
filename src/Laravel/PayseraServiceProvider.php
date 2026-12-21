@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Laravel;
+namespace PayseraSdk\Laravel;
 
 use Illuminate\Support\ServiceProvider;
-use Kikko\Paysera\PayseraClient;
+use PayseraSdk\PayseraClient;
 
 /**
  * Laravel otomatik keşif sağlayıcısı.

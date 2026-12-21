@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Exception;
+namespace PayseraSdk\Exception;
 
 /**
  * İstek Paysera'ya gönderilmeden önce yerel doğrulama başarısız oldu.

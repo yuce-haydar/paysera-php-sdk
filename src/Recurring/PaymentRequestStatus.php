@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Recurring;
+namespace PayseraSdk\Recurring;
 
 enum PaymentRequestStatus: string
 {

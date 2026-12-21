@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Modern;
+namespace PayseraSdk\Checkout\Modern;
 
-use Kikko\Paysera\Exception\SignatureVerificationException;
-use Kikko\Paysera\Support\Json;
+use PayseraSdk\Exception\SignatureVerificationException;
+use PayseraSdk\Support\Json;
 
 /**
  * Checkout Modern webhook imzası.

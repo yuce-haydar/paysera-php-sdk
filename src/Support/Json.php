@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Support;
+namespace PayseraSdk\Support;
 
-use Kikko\Paysera\Exception\PayseraException;
+use PayseraSdk\Exception\PayseraException;
 
 /**
  * JSON kodlama yardımcıları. Unicode ve eğik çizgi kaçışlarını kapatır ki MAC body_hash gönderilen baytlarla aynı olsun.

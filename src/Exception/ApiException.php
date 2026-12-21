@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Exception;
+namespace PayseraSdk\Exception;
 
 /**
  * Paysera HTTP yanıtı 4xx/5xx döndüğünde fırlatılır (401 hariç).

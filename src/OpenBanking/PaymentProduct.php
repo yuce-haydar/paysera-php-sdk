@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\OpenBanking;
+namespace PayseraSdk\OpenBanking;
 
 /**
  * Berlin Group v1.3 ödeme ürünleri. Paysera'nın yayımladığı küme.

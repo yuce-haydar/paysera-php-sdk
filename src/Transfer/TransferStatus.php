@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Transfer;
+namespace PayseraSdk\Transfer;
 
 /**
  * Transfer yaşam döngüsü.

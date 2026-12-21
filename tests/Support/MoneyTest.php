@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Support;
+namespace PayseraSdk\Tests\Support;
 
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Support\Money;
 use PHPUnit\Framework\TestCase;
 
 final class MoneyTest extends TestCase

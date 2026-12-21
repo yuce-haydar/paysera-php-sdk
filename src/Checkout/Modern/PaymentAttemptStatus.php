@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Modern;
+namespace PayseraSdk\Checkout\Modern;
 
 /**
  * Ödeme denemesi durumları.

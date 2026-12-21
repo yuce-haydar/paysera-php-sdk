@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Pos;
+namespace PayseraSdk\Pos;
 
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Http\ApiClient;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Http\ApiClient;
 
 /**
  * POS API.

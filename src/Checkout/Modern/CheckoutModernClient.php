@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Checkout\Modern;
+namespace PayseraSdk\Checkout\Modern;
 
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Http\ApiClient;
-use Kikko\Paysera\Support\Assert;
-use Kikko\Paysera\Support\Uuid;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Http\ApiClient;
+use PayseraSdk\Support\Assert;
+use PayseraSdk\Support\Uuid;
 
 /**
  * Checkout Modern. Taban: https://api.paysera.com
@@ -22,9 +22,9 @@ use Kikko\Paysera\Support\Uuid;
 final class CheckoutModernClient extends ApiClient
 {
     public function __construct(
-        \Kikko\Paysera\Http\Transport $transport,
+        \PayseraSdk\Http\Transport $transport,
         string $baseUrl,
-        \Kikko\Paysera\Http\RequestAuthenticator $authenticator,
+        \PayseraSdk\Http\RequestAuthenticator $authenticator,
         private readonly string $clientSecret = '',
     ) {
         parent::__construct($transport, $baseUrl, $authenticator);

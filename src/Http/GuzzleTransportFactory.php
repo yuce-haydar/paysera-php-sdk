@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Http;
+namespace PayseraSdk\Http;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;

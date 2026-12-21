@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Recurring;
+namespace PayseraSdk\Recurring;
 
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Http\ApiClient;
-use Kikko\Paysera\Http\RequestAuthenticator;
-use Kikko\Paysera\Http\Transport;
-use Kikko\Paysera\Support\Assert;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Http\ApiClient;
+use PayseraSdk\Http\RequestAuthenticator;
+use PayseraSdk\Http\Transport;
+use PayseraSdk\Support\Assert;
 
 /**
  * Recurring Billing API.

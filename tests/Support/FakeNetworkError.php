@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Support;
+namespace PayseraSdk\Tests\Support;
 
 use Psr\Http\Client\ClientExceptionInterface;
 use RuntimeException;

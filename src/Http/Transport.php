@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Http;
+namespace PayseraSdk\Http;
 
-use Kikko\Paysera\Exception\ApiException;
-use Kikko\Paysera\Exception\AuthenticationException;
-use Kikko\Paysera\Exception\PayseraException;
-use Kikko\Paysera\Support\Json;
+use PayseraSdk\Exception\ApiException;
+use PayseraSdk\Exception\AuthenticationException;
+use PayseraSdk\Exception\PayseraException;
+use PayseraSdk\Support\Json;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;

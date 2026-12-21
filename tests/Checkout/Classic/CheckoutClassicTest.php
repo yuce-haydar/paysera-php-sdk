@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Checkout\Classic;
+namespace PayseraSdk\Tests\Checkout\Classic;
 
-use Kikko\Paysera\Checkout\Classic\CallbackParser;
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\Checkout\Classic\CheckoutClassicClient;
-use Kikko\Paysera\Checkout\Classic\Codec;
-use Kikko\Paysera\Checkout\Classic\PaymentStatus;
-use Kikko\Paysera\Checkout\Classic\PublicKeyProvider;
-use Kikko\Paysera\Exception\SignatureVerificationException;
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Support\Money;
-use Kikko\Paysera\Tests\Support\MockHttpClient;
-use Kikko\Paysera\Tests\Support\TransportFactory;
+use PayseraSdk\Checkout\Classic\CallbackParser;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Checkout\Classic\CheckoutClassicClient;
+use PayseraSdk\Checkout\Classic\Codec;
+use PayseraSdk\Checkout\Classic\PaymentStatus;
+use PayseraSdk\Checkout\Classic\PublicKeyProvider;
+use PayseraSdk\Exception\SignatureVerificationException;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Support\Money;
+use PayseraSdk\Tests\Support\MockHttpClient;
+use PayseraSdk\Tests\Support\TransportFactory;
 use PHPUnit\Framework\TestCase;
 
 final class CheckoutClassicTest extends TestCase

@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera;
+namespace PayseraSdk;
 
-use Kikko\Paysera\Checkout\Classic\CheckoutClassicClient;
-use Kikko\Paysera\Checkout\Classic\PublicKeyProvider;
-use Kikko\Paysera\Checkout\Modern\CheckoutModernClient;
-use Kikko\Paysera\Delivery\DeliveryClient;
-use Kikko\Paysera\Http\BearerAuthenticator;
-use Kikko\Paysera\Http\GuzzleTransportFactory;
-use Kikko\Paysera\Http\MacAuthenticator;
-use Kikko\Paysera\Http\MacCredentials;
-use Kikko\Paysera\Http\MissingMacAuthenticator;
-use Kikko\Paysera\Http\OAuthAuthenticator;
-use Kikko\Paysera\Http\OAuthTokenProvider;
-use Kikko\Paysera\Http\RequestAuthenticator;
-use Kikko\Paysera\Http\TransportConfig;
-use Kikko\Paysera\Notification\AccountNotificationParser;
-use Kikko\Paysera\OpenBanking\OpenBankingClient;
-use Kikko\Paysera\Pos\PosClient;
-use Kikko\Paysera\Recurring\RecurringBillingClient;
-use Kikko\Paysera\Sms\LightSmsClient;
-use Kikko\Paysera\Transfer\TransferClient;
-use Kikko\Paysera\Wallet\WalletClient;
+use PayseraSdk\Checkout\Classic\CheckoutClassicClient;
+use PayseraSdk\Checkout\Classic\PublicKeyProvider;
+use PayseraSdk\Checkout\Modern\CheckoutModernClient;
+use PayseraSdk\Delivery\DeliveryClient;
+use PayseraSdk\Http\BearerAuthenticator;
+use PayseraSdk\Http\GuzzleTransportFactory;
+use PayseraSdk\Http\MacAuthenticator;
+use PayseraSdk\Http\MacCredentials;
+use PayseraSdk\Http\MissingMacAuthenticator;
+use PayseraSdk\Http\OAuthAuthenticator;
+use PayseraSdk\Http\OAuthTokenProvider;
+use PayseraSdk\Http\RequestAuthenticator;
+use PayseraSdk\Http\TransportConfig;
+use PayseraSdk\Notification\AccountNotificationParser;
+use PayseraSdk\OpenBanking\OpenBankingClient;
+use PayseraSdk\Pos\PosClient;
+use PayseraSdk\Recurring\RecurringBillingClient;
+use PayseraSdk\Sms\LightSmsClient;
+use PayseraSdk\Transfer\TransferClient;
+use PayseraSdk\Wallet\WalletClient;
 
 /**
  * Tüm Paysera modüllerine giriş.

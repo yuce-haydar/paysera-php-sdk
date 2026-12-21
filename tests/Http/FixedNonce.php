@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Http;
+namespace PayseraSdk\Tests\Http;
 
-use Kikko\Paysera\Http\NonceGenerator;
+use PayseraSdk\Http\NonceGenerator;
 
 final class FixedNonce implements NonceGenerator
 {

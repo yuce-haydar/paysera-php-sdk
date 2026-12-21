@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-use Kikko\Paysera\Exception\PayseraException;
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Exception\PayseraException;
+use PayseraSdk\Support\Money;
 
 try {
     $orderId = $_GET['orderid'] ?? ('SIP-' . gmdate('YmdHis'));

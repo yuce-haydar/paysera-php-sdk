@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Checkout\Modern;
+namespace PayseraSdk\Tests\Checkout\Modern;
 
-use Kikko\Paysera\Checkout\Modern\CheckoutModernClient;
-use Kikko\Paysera\Checkout\Modern\OrderStatus;
-use Kikko\Paysera\Checkout\Modern\WebhookVerifier;
-use Kikko\Paysera\Exception\SignatureVerificationException;
-use Kikko\Paysera\Exception\ValidationException;
-use Kikko\Paysera\Http\BearerAuthenticator;
-use Kikko\Paysera\Http\OAuthAuthenticator;
-use Kikko\Paysera\Http\OAuthTokenProvider;
-use Kikko\Paysera\Tests\Http\FixedClock;
-use Kikko\Paysera\Tests\Support\MockHttpClient;
-use Kikko\Paysera\Tests\Support\TransportFactory;
+use PayseraSdk\Checkout\Modern\CheckoutModernClient;
+use PayseraSdk\Checkout\Modern\OrderStatus;
+use PayseraSdk\Checkout\Modern\WebhookVerifier;
+use PayseraSdk\Exception\SignatureVerificationException;
+use PayseraSdk\Exception\ValidationException;
+use PayseraSdk\Http\BearerAuthenticator;
+use PayseraSdk\Http\OAuthAuthenticator;
+use PayseraSdk\Http\OAuthTokenProvider;
+use PayseraSdk\Tests\Http\FixedClock;
+use PayseraSdk\Tests\Support\MockHttpClient;
+use PayseraSdk\Tests\Support\TransportFactory;
 use PHPUnit\Framework\TestCase;
 
 final class CheckoutModernTest extends TestCase

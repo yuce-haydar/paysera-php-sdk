@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Http;
+namespace PayseraSdk\Tests\Http;
 
-use Kikko\Paysera\Exception\ApiException;
-use Kikko\Paysera\Exception\AuthenticationException;
-use Kikko\Paysera\Http\MacAuthenticator;
-use Kikko\Paysera\Http\MacCredentials;
-use Kikko\Paysera\Tests\Support\FakeNetworkError;
-use Kikko\Paysera\Tests\Support\MockHttpClient;
-use Kikko\Paysera\Tests\Support\TransportFactory;
+use PayseraSdk\Exception\ApiException;
+use PayseraSdk\Exception\AuthenticationException;
+use PayseraSdk\Http\MacAuthenticator;
+use PayseraSdk\Http\MacCredentials;
+use PayseraSdk\Tests\Support\FakeNetworkError;
+use PayseraSdk\Tests\Support\MockHttpClient;
+use PayseraSdk\Tests\Support\TransportFactory;
 use PHPUnit\Framework\TestCase;
 
 final class TransportTest extends TestCase
@@ -57,7 +57,7 @@ final class TransportTest extends TestCase
         $failing = new MockHttpClient();
         $failing->queueException(new FakeNetworkError('kapandı'));
         $failingTransport = TransportFactory::make($failing, retries: 0);
-        $this->expectException(\Kikko\Paysera\Exception\PayseraException::class);
+        $this->expectException(\PayseraSdk\Exception\PayseraException::class);
         $failingTransport->send('GET', 'https://example.test/wallet/me');
     }
 

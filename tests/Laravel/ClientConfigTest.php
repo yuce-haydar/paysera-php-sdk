@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Laravel;
+namespace PayseraSdk\Tests\Laravel;
 
-use Kikko\Paysera\Checkout\Classic\Codec;
-use Kikko\Paysera\PayseraClient;
+use PayseraSdk\Checkout\Classic\Codec;
+use PayseraSdk\PayseraClient;
 use PHPUnit\Framework\TestCase;
 
 final class ClientConfigTest extends TestCase

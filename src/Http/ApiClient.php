@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Http;
+namespace PayseraSdk\Http;
 
 /**
  * Modül istemcilerinin ortak tabanı. `request()` belgelenmemiş veya yeni yollar için kaçış kapağıdır.

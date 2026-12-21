@@ -2,14 +2,14 @@
 
 Taban ödeme adresi: `https://www.paysera.com/pay/`.
 
-İstemci: `PayseraClient::classic()` → `Kikko\Paysera\Checkout\Classic\CheckoutClassicClient`.
+İstemci: `PayseraClient::classic()` → `PayseraSdk\Checkout\Classic\CheckoutClassicClient`.
 
 Spesifikasyon sürümü varsayılan `1.8`'dir. Tutar minor birimdedir: 10,00 EUR = `1000`.
 
 ## Ödeme isteği
 
 ```php
-use Kikko\Paysera\Support\Money;
+use PayseraSdk\Support\Money;
 
 $signed = $paysera->classic()->builder()
     ->projectId($projectId)          // config'teki değer builder()'da hazır gelir
@@ -65,8 +65,8 @@ Paysera `callbackurl` adresine `data` ve `ss2` (varsa `ss1`, `ss3`) gönderir. A
 5. `ss1`/`ss2`/`ss3` yoksa gövdeyi AES-256-GCM ile proje parolasıyla açar. IV uzunluğu `openssl_cipher_iv_length('aes-256-gcm')` (12), etiket son 16 bayttır. Anahtar ham paroladır.
 
 ```php
-use Kikko\Paysera\Checkout\Classic\CallbackResponse;
-use Kikko\Paysera\Exception\SignatureVerificationException;
+use PayseraSdk\Checkout\Classic\CallbackResponse;
+use PayseraSdk\Exception\SignatureVerificationException;
 
 try {
     $callback = $paysera->classic()->parseCallback($_REQUEST);
@@ -118,4 +118,4 @@ URL: `https://www.paysera.com/payment-methods/{projectId}/currency:{c}/amount:{k
 Classic'te iade ucu yoktur.
 ---
 
-Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`kikko/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).
+Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`paysera-sdk/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).

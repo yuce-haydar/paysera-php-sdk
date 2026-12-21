@@ -68,4 +68,4 @@ HTTPS portu her zaman `443`, HTTP portu `80`'dir. Yol, sorgu dahil tam yoldur (`
 Başlık: `Authorization: MAC id="...", ts="...", nonce="...", mac="...", ext="..."`.
 ---
 
-Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`kikko/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).
+Kaynak: https://github.com/yuce-haydar/paysera-php-sdk (`paysera-sdk/paysera-php`). Kurulum: [30-dakikada-odeme-alma.md](30-dakikada-odeme-alma.md).

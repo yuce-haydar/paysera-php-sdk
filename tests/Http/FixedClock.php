@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Kikko\Paysera\Tests\Http;
+namespace PayseraSdk\Tests\Http;
 
-use Kikko\Paysera\Http\Clock;
+use PayseraSdk\Http\Clock;
 
 final class FixedClock implements Clock
 {

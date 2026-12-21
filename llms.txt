@@ -1,6 +1,6 @@
-# kikko/paysera-php
+# paysera-sdk/paysera-php
 
-Paysera PHP 8.1+ kütüphanesi. Ad alanı `Kikko\Paysera`. Sürüm `PayseraClient::VERSION` = `1.0.0`.
+Paysera PHP 8.1+ kütüphanesi. Ad alanı `PayseraSdk`. Sürüm `PayseraClient::VERSION` = `1.0.0`.
 
 Tam imza, enum, istisna ve kopyalanabilir reçeteler: `llms-full.txt`.
 İnsan dokümanı: `README.md`, `docs/`. Çalışma kuralları: `AGENTS.md`.
@@ -11,11 +11,11 @@ Depo: https://github.com/yuce-haydar/paysera-php-sdk
 Paket Packagist'te değildir.
 
 ```bash
-composer config repositories.kikko-paysera vcs https://github.com/yuce-haydar/paysera-php-sdk
-composer require kikko/paysera-php:dev-main
+composer config repositories.paysera-sdk vcs https://github.com/yuce-haydar/paysera-php-sdk
+composer require paysera-sdk/paysera-php:dev-main
 ```
 
-Laravel otomatik keşif: `Kikko\Paysera\Laravel\PayseraServiceProvider`, facade `Paysera`.
+Laravel otomatik keşif: `PayseraSdk\Laravel\PayseraServiceProvider`, facade `Paysera`.
 
 30 dakikalık liste: `docs/30-dakikada-odeme-alma.md`
 Düz PHP: `examples/plain-php` (`start-payment.php`, `callback.php`, `accept.php`, `cancel.php`, `.env.example`)

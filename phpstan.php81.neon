@@ -1,0 +1,8 @@
+includes:
+    - phpstan.neon
+
+parameters:
+    excludePaths:
+        - tests/Laravel/ServiceProviderTest.php
+    bootstrapFiles:
+        - dev/phpstan/illuminate-stubs.php

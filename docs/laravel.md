@@ -1,6 +1,6 @@
 # Laravel
 
-Paket `extra.laravel` ile keşfedilir. Laravel 10 ve 11 `illuminate/support` sağlar. Çekirdek Illuminate'a bağlı değildir. Sağlayıcı yalnızca uygulama onu yüklediğinde çalışır.
+Paket `extra.laravel` ile keşfedilir. Laravel 11 ve 12 `illuminate/support` sağlar. Çekirdek Illuminate'a bağlı değildir. Sağlayıcı yalnızca uygulama onu yüklediğinde çalışır. Laravel 10 güvenlik duyuruları Composer'ın test paketini kurmasını kestiği için test bağımlılığı değildir.
 
 - Sağlayıcı: `Kikko\Paysera\Laravel\PayseraServiceProvider`
 - Facade: `Kikko\Paysera\Laravel\Paysera` (`Paysera`)

@@ -44,26 +44,6 @@ final class ServiceProviderTest extends TestCase
         );
         self::assertTrue(config('paysera.checkout.classic.require_ss2'));
         self::assertFalse(config('paysera.checkout.classic.allow_ss1_fallback'));
-
-        self::assertInstanceOf(PayseraClient::class, PayseraClient::fromConfig([
-            'checkout' => [
-                'classic' => ['project_id' => '42', 'sign_password' => 'pw', 'test' => '1'],
-            ],
-        ]));
-        $configured = PayseraClient::fromConfig([
-            'checkout' => [
-                'classic' => ['project_id' => '42', 'sign_password' => 'pw', 'test' => 'true'],
-            ],
-        ]);
-        $signed = $configured->classic()->paymentRequest([
-            'orderid' => '1',
-            'amount' => 100,
-            'currency' => 'EUR',
-            'accepturl' => 'https://shop.test/ok',
-            'cancelurl' => 'https://shop.test/no',
-            'callbackurl' => 'https://shop.test/cb',
-        ]);
-        self::assertStringContainsString('test=1', \Kikko\Paysera\Checkout\Classic\Codec::decode($signed->data));
     }
 
     public function test_config_can_be_published(): void

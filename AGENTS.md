@@ -56,7 +56,7 @@ composer phpstan
 composer lint
 ```
 
-PHPStan seviye 6, `src` ve `tests`. `composer.lock` kasıtlı olarak yok sayılır. `vendor/` commit edilmez.
+PHPStan seviye 6, `src` ve `tests`. Orchestra Testbench `^9 || ^10` (Laravel 11/12) PHP 8.2 ister. PHP 8.1 CI bu paketi kurmaz ve `phpunit.php81.xml` ile `phpstan.php81.neon` kullanır. `composer.lock` kasıtlı olarak yok sayılır. `vendor/` commit edilmez.
 
 `llms-full.txt` üretmek için: `php bin/generate-llms-full.php`. Her `src` sınıfının adı bu dosyada geçmelidir. Bunu `tests/Docs/LlmsCoverageTest.php` denetler.
 

@@ -1,6 +1,6 @@
 # kikko/paysera-php
 
-Paysera için PHP 8.1+ Composer kütüphanesi. Çekirdek herhangi bir çerçeveye bağlı değildir. Laravel 10 ve 11 için servis sağlayıcı, `Paysera` facade ve yayımlanabilir `config/paysera.php` hazırdır.
+Paysera için PHP 8.1+ Composer kütüphanesi. Çekirdek herhangi bir çerçeveye bağlı değildir. Laravel 11 ve 12 için servis sağlayıcı, `Paysera` facade ve yayımlanabilir `config/paysera.php` hazırdır.
 
 Sürüm: `1.0.0`. Ad alanı: `Kikko\Paysera`. Lisans: MIT. Depo: [github.com/yuce-haydar/paysera-php-sdk](https://github.com/yuce-haydar/paysera-php-sdk).
 

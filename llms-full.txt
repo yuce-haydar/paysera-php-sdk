@@ -4,7 +4,7 @@ Ad alanı: Kikko\Paysera
 Sürüm sabiti: Kikko\Paysera\PayseraClient::VERSION = 1.0.0
 PHP: >= 8.1, declare(strict_types=1), PSR-4 src/
 Bağımlılık: guzzlehttp/guzzle ^7.8, psr/http-client, psr/http-factory, psr/http-message
-İsteğe bağlı: illuminate/support ^10 || ^11 (Laravel otomatik keşif)
+İsteğe bağlı: illuminate/support ^11 || ^12 (Laravel otomatik keşif). Testbench ^9 || ^10. PHP 8.1 işinde Testbench kurulmaz.
 
 Bu dosya iki parçadır. Önce kopyalanabilir reçeteler, sonra her public sınıfın imzası.
 İmza bölümü bin/generate-llms-full.php ile src üzerinden üretilir. Elle düzeltmeyin. Kodu değiştirince betiği yeniden çalıştırın.
